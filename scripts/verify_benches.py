@@ -99,6 +99,24 @@ def buck_all() -> list[dict]:
     return rows
 
 
+def converters() -> None:
+    """Boost on the solver; flyback on the envelope (it needs a coupled
+    inductor the solver does not carry, so it routes to the external engine)."""
+    from simulation.testbenches.dcdc_converters import run_solver
+
+    for topology in ("boost", "flyback"):
+        print(f"{topology.upper():7s} solver arm")
+        for vendor in VENDORS:
+            r = run_solver(topology, vendor)
+            if r["status"] == "ok":
+                print(f"  {vendor:13s} Vout {r['vout']:7.4f} V  "
+                      f"I_L {r['il']:7.4f} A  efficiency {r['eff']:6.2f} %  "
+                      f"({r['steps']} steps)")
+            else:
+                why = r["reason"].split(";")[0]
+                print(f"  {vendor:13s} N/A - {why}")
+
+
 if __name__ == "__main__":
     print("BUCK  every vendor, compiled engine, adaptive at the deck ceiling")
     for b in buck_all():
@@ -109,6 +127,8 @@ if __name__ == "__main__":
                   f"I_L {b['il']:7.4f} A  efficiency {b['eff']:6.2f} %  "
                   f"({b['steps']} steps)")
     print("  recorded EPC2216: golden 5.3077 V / 97.55 %   Tier-2 5.3053 V / 96.91 %")
+    print()
+    converters()
     print()
     print("DPT   G7, both arms resolved, against the policy bar:")
     for r in dpt():

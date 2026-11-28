@@ -1,0 +1,77 @@
+# PieceSpice boost-converter benchmark configuration
+# (schema piecespice.converter-bench/1.0, topology = boost).
+#
+# Single source of truth for the bench. Every number below is derived in the
+# comment beside it; simulation/testbenches/dcdc_converters.py carries no
+# defaults of its own and fails closed on a missing key.
+
+schema: piecespice.converter-bench/1.0
+topology: boost
+
+# Design derivation
+# ----------------
+#   Ideal law            Vout/Vin = 1/(1-D)
+#   Target               Vin 12 V, Vout 24 V  ->  D = 1 - 12/24 = 0.50
+#   Diode drop Vf        0.5 V at 2 A         ->  D = (Vout+Vf-Vin)/(Vout+Vf)
+#                                                 = (24+0.5-12)/24.5 = 0.51
+#   Duty chosen          0.52, so the bench runs slightly above the loss-free
+#                        prediction rather than exactly on it -- a bench that
+#                        lands on the textbook number cannot detect a loss model.
+#   Inductor ripple      dI = Vin*D/(L*f) = 12*0.52/(22e-6*200e3) = 1.42 A p-p
+#                        on Vin-referred 4 A  -> 35 % ripple, CCM.
+#   Output ripple        dV = Iout*D/(f*Cout) = 2*0.52/(200e3*22e-6) = 0.24 V
+#                        = 0.95 % of Vout.
+#   Settling             tau = R*Cout = 12*22e-6 = 264 us.  The measurement
+#                        window opens at 240 cycles = 1.2 ms = 4.5 tau, so the
+#                        converter is settled before any energy is counted.
+#                        With Cout = 47 uF tau was 564 us and 1.2 ms was only
+#                        2.1 tau: Vout was still climbing inside the window and
+#                        the energy balance reported 100.8 % efficiency on two
+#                        devices.  A bench must not measure before it settles.
+#   Device stress        Vds(off) = Vout + Vf ~ 24.5 V;  Ipk ~ 4.7 A.
+# The device is the low-side switch; the rectifier is an ideal diode in the
+# deck, because a boost's output diode is not part of the vendor model.
+
+conditions:
+  vbus_v: 12.0
+  vout_target_v: 24.0          # reference only; never used to synthesize Vout
+  f_sw_hz: 200000.0
+  duty: 0.52
+  l_h: 22.0e-6
+  inductor_dcr_ohm: 0.006
+  c_out_f: 22.0e-6
+  r_load_ohm: 12.0
+  dead_time_s: 50.0e-9         # unused by a diode rectifier; kept for symmetry
+  edge_time_s: 20.0e-9
+  output_filter:
+    esr_ohm: 0.004
+  simulation:
+    cycles: 300
+    settling_cycles: 240
+    max_step_fraction_of_period: 0.01
+    timeout_s: 180.0
+    temperature_c: 25.0
+    settling_rel_tolerance_pct: 2.0
+
+rectifier:
+  # Boost rectifier: anode at the switch node, cathode at the output.
+  saturation_current_a: 1.0e-12
+  emission_coefficient: 1.05
+  series_resistance_ohm: 0.01
+  junction_capacitance_f: 100.0e-12
+
+model_selection:
+  tiers:
+    tier2: {tier: 2, variant: v1}
+    tier3: {tier: 3, variant: v1}
+    tier3_simplis: {tier: 3, variant: simplis}
+    urom: {tier: 3, variant: urom}
+    tier4: {tier: 4, variant: v1}
+  default: {vendor: epc2216, tier: tier4}
+
+vendors:
+  # Gate drive is a vendor property (Si 10 V, GaN 5 V, SiC 20 V): config, not code.
+  epc2216: {vgs_on_v: 5.0}
+  csd16412q5a: {vgs_on_v: 10.0}
+  cpm2-1200: {vgs_on_v: 20.0}
+  irfs7730pbf: {vgs_on_v: 10.0}
