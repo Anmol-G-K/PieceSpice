@@ -100,21 +100,43 @@ def buck_all() -> list[dict]:
 
 
 def converters() -> None:
-    """Boost on the solver; flyback on the envelope (it needs a coupled
-    inductor the solver does not carry, so it routes to the external engine)."""
-    from simulation.testbenches.dcdc_converters import run_solver
+    """Both new topologies, solver and LTspice side by side.
 
+    The two arms run the *same* deck at the same operating point and are reduced
+    with the same time-weighted averages; only the engine differs.  A topology
+    the solver's envelope declines is reported with the reason, and its golden
+    row still stands -- that is a designed route, not a missing measurement.
+    """
+    from simulation.testbenches.dcdc_converters import run_golden, run_solver
+
+    records: dict[str, dict] = {}
     for topology in ("boost", "flyback"):
-        print(f"{topology.upper():7s} solver arm")
+        print(f"{topology.upper():7s} solver vs LTspice, same deck")
         for vendor in VENDORS:
-            r = run_solver(topology, vendor)
-            if r["status"] == "ok":
-                print(f"  {vendor:13s} Vout {r['vout']:7.4f} V  "
-                      f"I_L {r['il']:7.4f} A  efficiency {r['eff']:6.2f} %  "
-                      f"({r['steps']} steps)")
+            solver = run_solver(topology, vendor)
+            golden = run_golden(topology, vendor)
+            entry = {"solver": solver, "golden": golden}
+            if solver["status"] == "ok":
+                dv = solver["vout"] - golden["vout"]
+                de = solver["eff"] - golden["eff"]
+                entry["vout_delta_v"] = dv
+                entry["eff_delta_pct"] = de
+                print(f"  {vendor:13s} solver {solver['vout']:7.4f} V / "
+                      f"{solver['eff']:6.2f} %   golden {golden['vout']:7.4f} V / "
+                      f"{golden['eff']:6.2f} %   dV {dv:+6.3f} V  dEff {de:+5.2f} pp")
             else:
-                why = r["reason"].split(";")[0]
-                print(f"  {vendor:13s} N/A - {why}")
+                why = solver["reason"].split(";")[0]
+                print(f"  {vendor:13s} solver N/A - {why}")
+                print(f"  {'':13s} golden {golden['vout']:7.4f} V / "
+                      f"{golden['eff']:6.2f} %")
+            records.setdefault(vendor, {})[topology] = entry
+
+    for vendor, payload in records.items():
+        path = (ROOT / "reports" / "comparison" / vendor
+                / "converter_benches.json")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(payload, indent=2, sort_keys=True),
+                        encoding="ascii")
 
 
 if __name__ == "__main__":

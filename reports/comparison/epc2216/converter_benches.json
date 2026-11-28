@@ -1,0 +1,45 @@
+{
+  "boost": {
+    "eff_delta_pct": 0.05257409521564682,
+    "golden": {
+      "eff": 95.34633168685313,
+      "engine": "ltspice",
+      "il": 4.156774736884701,
+      "pin": 49.88129684261642,
+      "status": "ok",
+      "topology": "boost",
+      "vendor": "epc2216",
+      "vout": 23.889743423636393
+    },
+    "solver": {
+      "eff": 95.39890578206878,
+      "expected_vout": 25.0,
+      "il": 4.159692538284659,
+      "pin": 49.91631045941592,
+      "status": "ok",
+      "steps": 80974,
+      "topology": "boost",
+      "vendor": "epc2216",
+      "vout": 23.904714343006855
+    },
+    "vout_delta_v": 0.014970919370462354
+  },
+  "flyback": {
+    "golden": {
+      "eff": 79.56180556572508,
+      "engine": "ltspice",
+      "il": 0.44521125302489595,
+      "pin": 3.919705774903457,
+      "status": "ok",
+      "topology": "flyback",
+      "vendor": "epc2216",
+      "vout": 3.9487901231751894
+    },
+    "solver": {
+      "reason": "UnsupportedConstruct: 'element:K' is outside the PieceSpice solver envelope (C:\\Users\\GNKRISHNAN\\Documents\\GitHub\\PieceSpice\\reports\\models\\_bench_flyback_epc2216.cir:90: K1); route the circuit to the external SPICE engine",
+      "status": "n/a",
+      "topology": "flyback",
+      "vendor": "epc2216"
+    }
+  }
+}

@@ -259,3 +259,41 @@ def run_solver(topology: str, vendor: str, tier_key: str = "tier4",
             "il": _time_weighted(t, np.abs(y[inductor]), window),
             "pin": pin, "eff": 100.0 * pout / pin, "steps": result.steps,
             "expected_vout": schedule["expected_vout_v"]}
+
+
+def run_golden(topology: str, vendor: str, tier_key: str = "tier4",
+               *, config: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """The same bench executed by LTspice, for the like-for-like comparison.
+
+    Same deck, same operating point, same measurement window and the same
+    time-weighted averages as :func:`run_solver`; only the engine differs.
+    """
+    from simulation.engine import SpiceEngine, TranDirective
+
+    cfg = config if config is not None else load_topology_config(topology)
+    model = resolve_converter_model(cfg, vendor, tier_key)
+    text, schedule = build_netlist(topology, model, cfg)
+    body = "\n".join(line for line in text.splitlines()
+                     if not line.lower().startswith(".tran"))
+    engine = SpiceEngine()
+    result = engine.run_transient(
+        body,
+        TranDirective(step_time=schedule["max_step_s"],
+                      end_time=schedule["t_end_s"],
+                      max_step=schedule["max_step_s"]))
+    t = np.asarray(result.get("time"), dtype=float)
+    vout_series = np.asarray(result.get("V(vout)"), dtype=float)
+    ibus = np.asarray(result.get("I(Vbus)"), dtype=float)
+    settling = int(cfg["conditions"]["simulation"]["settling_cycles"])
+    window = t >= settling * schedule["period_s"]
+    vout = _time_weighted(t, vout_series, window)
+    vin = float(cfg["conditions"]["vbus_v"])
+    pin = _time_weighted(t, -vin * ibus, window)
+    pout = vout * vout / float(cfg["conditions"]["r_load_ohm"])
+    inductor = "I(Lout)" if "I(Lout)" in result.traces else "I(Lp)"
+    return {"vendor": vendor, "topology": topology, "status": "ok",
+            "vout": vout, "pin": pin,
+            "il": _time_weighted(t, np.abs(np.asarray(result.get(inductor),
+                                                      dtype=float)), window),
+            "eff": 100.0 * pout / pin if pin > 0.0 else float("nan"),
+            "engine": "ltspice"}

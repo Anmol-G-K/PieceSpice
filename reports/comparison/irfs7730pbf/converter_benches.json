@@ -1,0 +1,45 @@
+{
+  "boost": {
+    "eff_delta_pct": 0.041917524622107294,
+    "golden": {
+      "eff": 95.44060255224743,
+      "engine": "ltspice",
+      "il": 4.168782789423713,
+      "pin": 50.02539347308457,
+      "status": "ok",
+      "topology": "boost",
+      "vendor": "irfs7730pbf",
+      "vout": 23.936049037343963
+    },
+    "solver": {
+      "eff": 95.48252007686953,
+      "expected_vout": 25.0,
+      "il": 4.171039633692733,
+      "pin": 50.05247560431281,
+      "status": "ok",
+      "steps": 80786,
+      "topology": "boost",
+      "vendor": "irfs7730pbf",
+      "vout": 23.94778446567236
+    },
+    "vout_delta_v": 0.01173542832839658
+  },
+  "flyback": {
+    "golden": {
+      "eff": 80.73917649184786,
+      "engine": "ltspice",
+      "il": 0.5454386402404288,
+      "pin": 3.5839503057779036,
+      "status": "ok",
+      "topology": "flyback",
+      "vendor": "irfs7730pbf",
+      "vout": 3.803716579059317
+    },
+    "solver": {
+      "reason": "UnsupportedConstruct: 'element:K' is outside the PieceSpice solver envelope (C:\\Users\\GNKRISHNAN\\Documents\\GitHub\\PieceSpice\\reports\\models\\_bench_flyback_irfs7730pbf.cir:88: K1); route the circuit to the external SPICE engine",
+      "status": "n/a",
+      "topology": "flyback",
+      "vendor": "irfs7730pbf"
+    }
+  }
+}
