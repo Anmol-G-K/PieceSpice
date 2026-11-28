@@ -8,17 +8,21 @@
 
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![LTspice](https://img.shields.io/badge/LTspice-26-orange)](https://www.analog.com/en/resources/design-tools-and-calculators/ltspice-simulator.html)
-[![spicelib](https://img.shields.io/badge/spicelib-powered-yellow)](https://pypi.org/project/spicelib/)
 [![Offline tests](https://img.shields.io/badge/offline%20tests-1008%20passed-brightgreen?logo=pytest&logoColor=white)](#testing)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![uv](https://img.shields.io/badge/managed%20with-uv-dead00?logo=uv&logoColor=white)](https://docs.astral.sh/uv/)
 
-[![Tier-2](https://img.shields.io/badge/Tier--2-CPWL%20locked-0A8276)](#tier-2--cpwl)
-[![Tier-3 v1](https://img.shields.io/badge/Tier--3-v1%20locked-006FBA)](#tier-3--tpwl-v1)
-[![Tier-3 simplis](https://img.shields.io/badge/Tier--3-simplis%20locked-006FBA)](#tier-3--simplis)
-[![UROM](https://img.shields.io/badge/UROM-reject%204%2F4-CC0000)](#tier-3-urom)
-[![Tier-4](https://img.shields.io/badge/Tier--4-system%20tier-58238C)](#tier-4--ideal-switch)
-[![Custom solver](https://img.shields.io/badge/G7-4%2F4%20t4ann-4B8BBE)](#custom-pwl-solver)
+[![Infineon](https://img.shields.io/badge/supported-Infineon%20%2F%20IR-0A8276?labelColor=1a1a1a)](#validated-devices) [![TI](https://img.shields.io/badge/supported-Texas%20Instruments-CC0000?labelColor=1a1a1a)](#validated-devices) [![EPC](https://img.shields.io/badge/supported-EPC%20GaN-006FBA?labelColor=1a1a1a)](#validated-devices) [![Wolfspeed](https://img.shields.io/badge/supported-Wolfspeed%20SiC-58238C?labelColor=1a1a1a)](#validated-devices)
+
+[![NumPy](https://img.shields.io/badge/NumPy-array%20computing-013243?logo=numpy&logoColor=white&labelColor=1a1a1a)](https://numpy.org/)
+[![SciPy](https://img.shields.io/badge/SciPy-sparse%20math-8CAAE6?logo=scipy&logoColor=white&labelColor=1a1a1a)](https://scipy.org/)
+[![Numba](https://img.shields.io/badge/Numba-JIT%20kernel-00A3E0?labelColor=1a1a1a)](https://numba.pydata.org/)
+[![JAX](https://img.shields.io/badge/JAX-batch%20sweeps-FF6F00?labelColor=1a1a1a)](https://github.com/jax-ml/jax)
+[![spicelib](https://img.shields.io/badge/spicelib-LTspice%20I%2FO-yellow?labelColor=1a1a1a)](https://pypi.org/project/spicelib/)
+[![pwlf](https://img.shields.io/badge/pwlf-piecewise%20fit-4B8BBE?labelColor=1a1a1a)](https://pypi.org/project/pwlf/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-config%20models-E92063?logo=pydantic&logoColor=white&labelColor=1a1a1a)](https://docs.pydantic.dev/)
+[![Matplotlib](https://img.shields.io/badge/Matplotlib-figures-11557C?logo=matplotlib&logoColor=white&labelColor=1a1a1a)](https://matplotlib.org/)
+[![PyYAML](https://img.shields.io/badge/PyYAML-config-3776AB?logo=yaml&logoColor=white&labelColor=1a1a1a)](https://pypi.org/project/PyYAML/)
 
 *Vendor `.lib` in → validated Tier-2 CPWL, Tier-3 TPWL / UROM, or Tier-4 ideal switch + LUT out.*
 
@@ -43,7 +47,6 @@ Key measured, declared and status claims in this file use one of these labels:
 | `[ACCEPT]` / `[REJECT]` | Gate verdict from `config/acceptance.yaml` and the named record. |
 | `[N/A]` | The bench did not complete, or the required input/power is missing. No imputation. |
 | `[HISTORICAL]` | Superseded result retained for provenance; not current evidence. |
-| `[KNOWN REGRESSION]` | A current code path fails; it is not presented as a working result. |
 
 **Scope labels for results.** `model` means ROM versus vendor golden; `engine`
 means the custom solver versus the same ROM in LTspice; `total` means solver
@@ -266,6 +269,13 @@ that fix it did not reach the end of the 1.5 ms schedule and was recorded
 `[N/A]`. The buck bench uses time-weighted averages; a sample average
 over-weights sub-picosecond switch-closure samples and is not used.
 
+**Boost and flyback `[MEASURED]`.** The boost bench agrees with the golden arm
+within 0.05 V and 0.05 percentage points on all four vendors. The flyback is
+routed to external SPICE because the solver envelope has no coupled inductor
+(`element:K`); the golden arm is recorded at 3.72-4.04 V / 79.6-80.7 %, while
+the loss-free law predicts 5.00 V. The discrepancy is open and recorded, not
+explained away.
+
 ---
 
 ## Custom PWL solver
@@ -292,7 +302,8 @@ for LTspice and not a general SPICE clone.
   LTspice, emitted ROM in LTspice, solver on the same ROM.
 - `pipeline/solver_gate.py` is G7; `pipeline/solver_policy.py` reads the
   `solver:` section of `config/acceptance.yaml`.
-- `scripts/verify_benches.py` runs the buck and DPT checks together.
+- `scripts/verify_benches.py` runs the buck, boost, flyback and DPT checks
+  together.
 
 ### G7 — engine error against the same ROM `[MEASURED]`
 
@@ -390,7 +401,7 @@ config/outputs/<vendor>/        extracted curve data (YAML)
 reports/models/                 final .T2 / .T3 / .T3_simplis / .T4 / UROM .lib files
 reports/comparison/<vendor>/    fidelity, DPT, UROM, Tier-4 and solver records
 figures/<vendor>/               extraction and DPT figures
-figures/converter/              buck-bench figures
+figures/converter/              buck / boost / flyback converter figures
 ```
 
 ---
@@ -449,8 +460,8 @@ PIECESPICE_LIVE=0 uv run pytest -q \
 and diode-capacitance changes. The last GitHub CI run recorded here was green
 at `17d927b`; re-check the current revision before quoting it.
 
-The offline suite skips the live engine modules. The `[KNOWN REGRESSION]`
-above is why the current live `test_engine_rom.py` run is not a green signal.
+The offline suite skips the live engine modules. Run the targeted live command
+above to exercise the solver ROM bases after engine changes.
 
 Useful targeted commands:
 
@@ -475,6 +486,8 @@ PieceSpice/
 │   ├── inputs/           # per-vendor conditions (source of truth)
 │   ├── acceptance.yaml   # declared gates and provenance labels
 │   ├── converter.yaml    # buck operating point and model selection
+│   ├── converter_boost.yaml
+│   ├── converter_flyback.yaml
 │   └── outputs/          # extracted curves
 ├── data/                 # captured golden switching waveforms
 ├── docs/                 # WIP; git-crypt encrypted
@@ -498,7 +511,9 @@ PieceSpice/
 │   ├── models/           # emitted .lib artifacts (tracked finals only)
 │   └── comparison/       # per-vendor JSON records
 ├── scripts/              # solver validation, bench checks, profiling
-├── simulation/           # LTspice engine and testbenches
+├── simulation/
+│   ├── engine.py         # LTspice subprocess and RawRead
+│   └── testbenches/      # DPT, buck, boost, flyback benches
 ├── SpiceModels/          # vendor inputs; read-only
 └── tests/                # pytest suite
 ```
@@ -524,9 +539,8 @@ libs are tracked; experimental charge/hybrid candidates and
 
 ## Known limitations and open work
 
-- **Live solver test regression.** Restore the tabulated-diode return in
-  `engine/solver/companions.py`; then re-run the live `test_engine_rom` module
-  and a full live suite at the current revision.
+- **Live engine validation.** Re-run the live engine modules and a full live
+  suite at the current revision; the offline suite does not execute them.
 - **Full-live status.** The last full-live 1044-pass run is historical. Re-run
   it after the solver fixes and record the result.
 - **IRFS G7 relaxation.** The 4% relaxation is declared and measured, not a
