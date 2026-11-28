@@ -53,7 +53,7 @@ MAX_REGION_ITERATIONS = 12
 # Compiled primitives
 # ---------------------------------------------------------------------------
 
-@nb.njit(cache=True)
+@nb.njit(cache=True, fastmath=True)
 def source_value(kind, off, cnt, wt, wv, t):
     if kind == _W_DC:
         return wv[off]
@@ -99,7 +99,7 @@ def source_value(kind, off, cnt, wt, wv, t):
     return v1
 
 
-@nb.njit(cache=True)
+@nb.njit(cache=True, fastmath=True)
 def _segment(xs, off, cnt, value):
     """Index of the segment containing ``value``, clamped to the table ends."""
     if value <= xs[off]:
@@ -119,7 +119,7 @@ def _segment(xs, off, cnt, value):
     return lo
 
 
-@nb.njit(cache=True)
+@nb.njit(cache=True, fastmath=True)
 def lu_factor(a, lu, piv):
     """In-place LU with partial pivoting.  ``lu`` and ``piv`` are the cache.
 
@@ -154,7 +154,7 @@ def lu_factor(a, lu, piv):
     return True
 
 
-@nb.njit(cache=True)
+@nb.njit(cache=True, fastmath=True)
 def lu_solve(lu, piv, b, x, tmp):
     """Forward/back substitution against a stored factorisation."""
     n = lu.shape[0]
@@ -170,7 +170,7 @@ def lu_solve(lu, piv, b, x, tmp):
         x[i] = acc / lu[i, i]
 
 
-@nb.njit(cache=True)
+@nb.njit(cache=True, fastmath=True)
 def _solve_dense(a, b, x, work):
     """Dense LU with partial pivoting; False when the matrix is singular."""
     n = a.shape[0]
@@ -209,7 +209,7 @@ def _solve_dense(a, b, x, work):
 # The step
 # ---------------------------------------------------------------------------
 
-@nb.njit(cache=True)
+@nb.njit(cache=True, fastmath=True)
 def assemble_static(P, G_static):
     """The part of the matrix that never changes: resistors and branch couplings.
 
@@ -262,7 +262,7 @@ def assemble_static(P, G_static):
             G_static[k, b] -= 1.0
 
 
-@nb.njit(cache=True)
+@nb.njit(cache=True, fastmath=True)
 def assemble(P, S, t, h, method, G, G_static, rhs, trial):
     """Fill G from the static matrix plus the step-dependent contributions."""
     (r_a, r_b, r_g,
@@ -388,7 +388,7 @@ def assemble(P, S, t, h, method, G, G_static, rhs, trial):
                         G[row, b] -= sign * (a1 + a2)
                     rhs[row] -= sign * a0
 
-@nb.njit(cache=True)
+@nb.njit(cache=True, fastmath=True)
 def solve_cached(G, rhs, x, lu, piv, G_prev, cached, tmp):
     """Solve, reusing the factorisation while the matrix is unchanged.
 
@@ -413,7 +413,7 @@ def solve_cached(G, rhs, x, lu, piv, G_prev, cached, tmp):
     return 1
 
 
-@nb.njit(cache=True)
+@nb.njit(cache=True, fastmath=True)
 def read_regions(P, S, x, trial):
     """Re-read every device region from the solved state.  True when it moved."""
     (r_a, r_b, r_g,
@@ -466,7 +466,7 @@ def read_regions(P, S, x, trial):
     return changed
 
 
-@nb.njit(cache=True)
+@nb.njit(cache=True, fastmath=True)
 def commit(P, S, x, h, method, trial):
     """Accept a step: roll history forward and adopt the settled regions."""
     (r_a, r_b, r_g,
@@ -516,7 +516,7 @@ def commit(P, S, x, h, method, trial):
         regions[e] = trial[e]
 
 
-@nb.njit(cache=True)
+@nb.njit(cache=True, fastmath=True)
 def device_currents(P, S, x, h, trial, out):
     """Terminal current of every device, from the state that produced it."""
     (r_a, r_b, r_g,
@@ -549,7 +549,7 @@ def device_currents(P, S, x, h, trial, out):
                       + d_tab[off + 3 * region + 2] * (va - vb))
 
 
-@nb.njit(cache=True)
+@nb.njit(cache=True, fastmath=True)
 def switch_control(P, x, index):
     """Control voltage of one switch, for the event finder."""
     d_c = P[26]
@@ -558,7 +558,7 @@ def switch_control(P, x, index):
         - (x[d_c2[index]] if d_c2[index] >= 0 else 0.0)
 
 
-@nb.njit(cache=True)
+@nb.njit(cache=True, fastmath=True)
 def switch_threshold(P, index, on):
     d_vt = P[33]
     d_vh = P[34]

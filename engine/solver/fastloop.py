@@ -43,7 +43,7 @@ MAX_SAMPLES = 800_000
 MAX_EVENTS = 4096
 
 
-@nb.njit(cache=True, inline="always")
+@nb.njit(cache=True, inline="always", fastmath=True)
 def _save_state(S, snap):
     snap[0][:] = S[0]
     snap[1][:] = S[1]
@@ -54,7 +54,7 @@ def _save_state(S, snap):
     snap[6][:] = S[6]
 
 
-@nb.njit(cache=True, inline="always")
+@nb.njit(cache=True, inline="always", fastmath=True)
 def _load_state(S, snap):
     S[0][:] = snap[0]
     S[1][:] = snap[1]
@@ -65,7 +65,7 @@ def _load_state(S, snap):
     S[6][:] = snap[6]
 
 
-@nb.njit(cache=True)
+@nb.njit(cache=True, fastmath=True)
 def try_step(P, S, t, h, method, G, G_static, rhs, x, lu, piv, G_prev,
              cached, tmp, trial):
     """One step with the region fixed point.  0 = singular, 1 = solved."""
@@ -84,7 +84,7 @@ def try_step(P, S, t, h, method, G, G_static, rhs, x, lu, piv, G_prev,
 LTE_FACTOR = 0.5
 
 
-@nb.njit(cache=True)
+@nb.njit(cache=True, fastmath=True)
 def dd3_error(x, hx, ht, tn, h, n, abstol, reltol):
     """Largest normalised local truncation error from the last four solutions.
 
@@ -119,7 +119,7 @@ def dd3_error(x, hx, ht, tn, h, n, abstol, reltol):
     return worst
 
 
-@nb.njit(cache=True)
+@nb.njit(cache=True, fastmath=True)
 def switch_positions(P):
     """Indices of switch devices -- the only discontinuous ones."""
     d_kind = P[23]
@@ -136,7 +136,7 @@ def switch_positions(P):
     return out
 
 
-@nb.njit(cache=True)
+@nb.njit(cache=True, fastmath=True)
 def run_transient(P, S, t_end, h_init, h_max, h_min, adaptive, method_default,
                   reltol, abstol,
                   G, G_static, rhs, x, lu, piv, G_prev, cached, tmp,
