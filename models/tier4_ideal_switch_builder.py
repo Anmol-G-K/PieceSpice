@@ -1,7 +1,7 @@
 """Tier-4 ideal-switch ASCII emitter (fast converter tier).
 
 This emitter is the electrical half of the dual-tier architecture recorded in
-``docs/fidelity_speed_research.md`` section 4 item 1 / section 6: the Tier-2/3
+``docs/development-log.md (retired-documents register)`` section 4 item 1 / section 6: the Tier-2/3
 ASCII SPICE ROMs keep the device-level DPT waveform gates, while Tier-4 supplies
 a converter-level ideal switch whose energy/efficiency gate is met by an
 offline loss LUT.

@@ -37,7 +37,7 @@ STATIC_SCORE_PROVENANCE: Dict[str, Any] = {
         "compute_curve_error(...).peak_rmse_pct (RMSE / max|golden| * 100)"),
     "kind": "measured",
     "source": (
-        "docs/fidelity_speed_research.md:89-100; "
+        "docs/development-log.md (retired-documents register); "
         "notebooks/05_comprehensive_validation_report.ipynb:2245; "
         "reports/comparison/<vendor>/full_sweep_comparison.json "
         "(rel_rmse_pct == peak_rmse_pct per row)"),
@@ -166,7 +166,7 @@ def recorded_static_summary(
     """G1 static scorecard: the canonical recorded-bar estimator, with provenance.
 
     The pinned full-sweep bar is the arithmetic mean of per-curve
-    peak-normalised rel RMSE (docs/fidelity_speed_research.md:89-100,
+    peak-normalised rel RMSE (docs/development-log.md (retired-documents register),
     notebooks/05_comprehensive_validation_report.ipynb:2245; every row of
     reports/comparison/<vendor>/full_sweep_comparison.json stores
     ``rel_rmse_pct == peak_rmse_pct``).  Per-curve values come directly from
