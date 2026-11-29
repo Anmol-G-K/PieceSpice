@@ -261,6 +261,40 @@ def plot_error_table(golden: BenchArm, engine: BenchArm, *, device: str,
     return path
 
 
+def _has(traces: Mapping[str, Any], names: Sequence[str]) -> bool:
+    return any(name in traces for name in names)
+
+
+def _id_definition(golden: Mapping[str, Any], engine: Mapping[str, Any],
+                   device_traces: Sequence[str], freewheel: Sequence[str]
+                   ) -> tuple[str, tuple[str, ...], tuple[str, ...]]:
+    """How ``Id`` can be computed **identically** in both arms.
+
+    LTspice does not save subcircuit-internal element currents, so a device
+    trace such as ``I(Xdut.S_SW)`` exists in the engine arm and not in the
+    golden one. Preferring it per arm silently compares a raw switch current -
+    which carries the pico-second closure at full amplitude, 1.6 kA in the boost
+    - against ``IL - I(freewheel)``, where the closure cancels, and reports the
+    difference as solver error. It is not: it is two different definitions.
+
+    The rule is therefore symmetric: use the device trace only when *both* arms
+    expose it, otherwise use the ``IL - I(freewheel)`` identity the
+    double-pulse bench already defines, otherwise report ``Id`` as uncompared
+    rather than compare unlike quantities.
+    """
+    if device_traces and _has(golden, device_traces) and _has(engine, device_traces):
+        return "device", tuple(device_traces), ()
+    # The freewheel trace must be symmetric too. Choosing the first name present
+    # *per arm* reintroduces the same fault: a synchronous buck exposes the
+    # low-side switch current in the engine (peak 3.9 kA during the closure)
+    # and not in the golden arm, which only saves the diode current.
+    shared = tuple(name for name in freewheel
+                   if name in golden and name in engine)
+    if shared:
+        return "IL-minus-freewheel", (), (shared[0],)
+    return "unavailable", (), ()
+
+
 def bench_report(netlist_text: str, *, device: str, tier: str, title: str,
                  slug: str, end_time: float, max_step: float,
                  r_load: float, **derive_kwargs: Any) -> dict[str, Any]:
@@ -276,6 +310,14 @@ def bench_report(netlist_text: str, *, device: str, tier: str, title: str,
     """
     golden_raw = run_golden(netlist_text, end_time=end_time, max_step=max_step)
     engine_raw = run_engine(netlist_text, end_time=end_time, max_step=max_step)
+    id_mode, device_traces, freewheel = _id_definition(
+        golden_raw.signals, engine_raw.signals,
+        tuple(derive_kwargs.get("device_traces", ())),
+        tuple(derive_kwargs.get("freewheel", ())))
+    derive_kwargs = dict(derive_kwargs)
+    derive_kwargs["device_traces"] = device_traces
+    if freewheel:
+        derive_kwargs["freewheel"] = freewheel
     golden = BenchArm(golden_raw.name, golden_raw.time,
                       derive_signals(golden_raw.signals, r_load=r_load,
                                      **derive_kwargs), golden_raw.elapsed_s)
@@ -291,4 +333,4 @@ def bench_report(netlist_text: str, *, device: str, tier: str, title: str,
                                rows=rows)
     return {"rows": rows, "overlay": overlay, "summary": summary,
             "golden_s": golden.elapsed_s, "engine_s": engine.elapsed_s,
-            "steps": engine.steps}
+            "steps": engine.steps, "id_mode": id_mode}

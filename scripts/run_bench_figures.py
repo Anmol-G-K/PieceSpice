@@ -88,6 +88,7 @@ def main() -> None:
             record = {"vendor": vendor, "bench": name, "tier": args.tier,
                       "golden_s": out["golden_s"], "engine_s": out["engine_s"],
                       "steps": out["steps"],
+                      "id_mode": out.get("id_mode"),
                       "speedup": (out["golden_s"] / out["engine_s"]
                                   if out["engine_s"] else None),
                       "signals": out["rows"]}
