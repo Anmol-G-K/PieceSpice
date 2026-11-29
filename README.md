@@ -8,11 +8,11 @@
 
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![LTspice](https://img.shields.io/badge/LTspice-26-orange)](https://www.analog.com/en/resources/design-tools-and-calculators/ltspice-simulator.html)
-[![Offline tests](https://img.shields.io/badge/offline%20tests-1008%20passed-brightgreen?logo=pytest&logoColor=white)](#testing)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-1008%20passed-brightgreen?logo=pytest&logoColor=white)](docs/testing.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![uv](https://img.shields.io/badge/managed%20with-uv-dead00?logo=uv&logoColor=white)](https://docs.astral.sh/uv/)
 
-[![Infineon](https://img.shields.io/badge/supported-Infineon%20%2F%20IR-0A8276?labelColor=1a1a1a)](#validated-devices) [![TI](https://img.shields.io/badge/supported-Texas%20Instruments-CC0000?labelColor=1a1a1a)](#validated-devices) [![EPC](https://img.shields.io/badge/supported-EPC%20GaN-006FBA?labelColor=1a1a1a)](#validated-devices) [![Wolfspeed](https://img.shields.io/badge/supported-Wolfspeed%20SiC-58238C?labelColor=1a1a1a)](#validated-devices)
+[![Infineon](https://img.shields.io/badge/supported-Infineon%20%2F%20IR-0A8276?labelColor=1a1a1a)](docs/project-structure.md#validated-devices) [![TI](https://img.shields.io/badge/supported-Texas%20Instruments-CC0000?labelColor=1a1a1a)](docs/project-structure.md#validated-devices) [![EPC](https://img.shields.io/badge/supported-EPC%20GaN-006FBA?labelColor=1a1a1a)](docs/project-structure.md#validated-devices) [![Wolfspeed](https://img.shields.io/badge/supported-Wolfspeed%20SiC-58238C?labelColor=1a1a1a)](docs/project-structure.md#validated-devices)
 
 [![NumPy](https://img.shields.io/badge/NumPy-array%20computing-013243?logo=numpy&logoColor=white&labelColor=1a1a1a)](https://numpy.org/)
 [![SciPy](https://img.shields.io/badge/SciPy-sparse%20math-8CAAE6?logo=scipy&logoColor=white&labelColor=1a1a1a)](https://scipy.org/)
@@ -24,12 +24,9 @@
 [![Matplotlib](https://img.shields.io/badge/Matplotlib-figures-11557C?logo=matplotlib&logoColor=white&labelColor=1a1a1a)](https://matplotlib.org/)
 [![PyYAML](https://img.shields.io/badge/PyYAML-config-3776AB?logo=yaml&logoColor=white&labelColor=1a1a1a)](https://pypi.org/project/PyYAML/)
 
-*Vendor `.lib` in → validated Tier-2 CPWL, Tier-3 TPWL / UROM, or Tier-4 ideal switch + LUT out.*
-
 </div>
 
 > [!WARNING]
-
 > **Development branch.** This is `dev`; APIs, records and generated artifacts
 > may move. A measured number is current only when its JSON record and the code
 > revision are named.
@@ -77,7 +74,7 @@ uv run python scripts/verify_benches.py              # every bench, one command
 
 ## Where the numbers are
 
-**All results live in [`RESULTS.md`](RESULTS.md)** — Tier-2 static, the UROM and
+**All results live in [`docs/RESULTS.md`](docs/RESULTS.md)** — Tier-2 static, the UROM and
 ANN gate tables, DPT waveform fidelity, timing/energy, speed, charge, the engine
 G7 gate with its speeds, and the buck / boost / flyback benches. The rules under
 which any of them may be claimed are in
@@ -87,7 +84,7 @@ which any of them may be claimed are in
 
 | Document | Covers |
 |---|---|
-| [`RESULTS.md`](RESULTS.md) | Every measured result, ROM through engine |
+| [`docs/RESULTS.md`](docs/RESULTS.md) | Every measured result, ROM through engine |
 | [`docs/getting-started.md`](docs/getting-started.md) | Install, pipeline, CLI reference, where output lands |
 | [`docs/model-tiers.md`](docs/model-tiers.md) | The four tiers, artifacts, per-tier fidelity and speed |
 | [`docs/custom-solver.md`](docs/custom-solver.md) | Engine architecture, closed envelope, bases, G7 |
@@ -97,9 +94,8 @@ which any of them may be claimed are in
 | [`docs/vendor_model_defects.md`](docs/vendor_model_defects.md) | VM-01…VM-12 and HOST-01/02, with the datasheet-vs-golden caveat |
 | [`docs/development-log.md`](docs/development-log.md) | Chronological record of every change, newest first |
 
-> `docs/**` is git-crypt encrypted, and the log lives there: without the key the
-> files check out as binary and the links above will not render on GitHub.
-> [`RESULTS.md`](RESULTS.md) and this README are plaintext.
+> `docs/**` is git-crypt encrypted: without the key the results and docs do not
+> render on GitHub. `README.md` is plaintext.
 
 ## Status at a glance
 
