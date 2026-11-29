@@ -1,0 +1,88 @@
+# PieceSpice flyback-converter benchmark configuration
+# (schema piecespice.converter-bench/1.0, topology = flyback).
+#
+# The flyback needs a *coupled* inductor: two windings on one core with a
+# coupling factor. The custom solver's envelope declares a linear inductor and
+# nothing that couples two of them, so engine/fallback.py routes this bench to
+# the external engine and says so. That is the designed outcome, not a gap to
+# paper over: an uncoupled pair in the solver would model a different circuit.
+
+schema: piecespice.converter-bench/1.0
+topology: flyback
+
+# Design derivation
+# ----------------
+#   Flyback law          Vout/Vin = n * D/(1-D),  n = Ns/Np
+#   Target               Vin 12 V, Vout 5 V, D = 0.40
+#                        -> n = Vout(1-D)/(Vin D) = 5*0.6/(12*0.4) = 0.625
+#   Windings             Np = 20 turns, Ns = 12.5 -> n = 0.625 exactly
+#   Magnetising L        Lp = 100 uH, coupling k = 0.99
+#                        Ls = Lp n^2 = 100e-6 * 0.390625 = 39.06 uH
+#                        M  = k sqrt(Lp Ls) = 0.99 * 62.5e-6 = 61.9 uH
+#   Peak magnetising     dI = Vin D/(Lp f) = 12*0.4/(100e-6*200e3) = 0.24 A
+#                        at ~0.49 A average input  -> CCM
+#   Switch stress (off)  Vin + n Vout = 12 + 3.125 = 15.1 V reflected, plus the
+#                        leakage spike; an RCD clamp sets the plateau near 30 V.
+#   Secondary stress     Vout + Vin/n = 5 + 19.2 = 24.2 V
+#   Clamp                R 10 k, C 1 nF, diode to the rail: dissipates the
+#                        leakage energy, which is why k = 0.99 is declared
+#                        rather than 1.0 -- a perfect coupling has no clamp duty.
+#   Output ripple        dV = Iout*D/(f*Cout) = 1*0.4/(200e3*47e-6) = 0.043 V
+#   Settling             tau = R*Cout = 5*47e-6 = 235 us; the window opens at
+#                        320 cycles = 1.6 ms = 6.8 tau.  Cout was 220 uF first,
+#                        giving tau = 1.1 ms and only 1.45 tau of settling --
+#                        the same defect the boost exhibited as >100 %
+#                        efficiency, so it is fixed here before it is measured.
+# Load 5 ohm -> 1 A at 5 V (5 W).
+
+conditions:
+  vbus_v: 12.0
+  vout_target_v: 5.0
+  f_sw_hz: 200000.0
+  duty: 0.40
+  l_primary_h: 100.0e-6
+  l_h: 100.0e-6                # alias of l_primary_h for the shared operating-
+                               # point reader; the flyback's magnetising
+                               # inductance IS its primary inductance.
+  turns_ratio: 0.625
+  coupling_k: 0.99
+  inductor_dcr_ohm: 0.010
+  c_out_f: 47.0e-6
+  r_load_ohm: 5.0
+  edge_time_s: 20.0e-9
+  dead_time_s: 50.0e-9         # required by the shared operating-point reader;
+                               # a flyback with one primary switch has no dead
+                               # time, so this key is read and not used.
+  output_filter:
+    esr_ohm: 0.005
+  clamp:
+    r_ohm: 10000.0
+    c_f: 1.0e-9
+  simulation:
+    cycles: 400
+    settling_cycles: 320
+    max_step_fraction_of_period: 0.005
+    timeout_s: 180.0
+    temperature_c: 25.0
+    settling_rel_tolerance_pct: 2.0
+
+rectifier:
+  saturation_current_a: 1.0e-12
+  emission_coefficient: 1.05
+  series_resistance_ohm: 0.02
+  junction_capacitance_f: 200.0e-12
+
+model_selection:
+  tiers:
+    tier2: {tier: 2, variant: v1}
+    tier3: {tier: 3, variant: v1}
+    tier3_simplis: {tier: 3, variant: simplis}
+    urom: {tier: 3, variant: urom}
+    tier4: {tier: 4, variant: v1}
+  default: {vendor: epc2216, tier: tier4}
+
+vendors:
+  epc2216: {vgs_on_v: 5.0}
+  csd16412q5a: {vgs_on_v: 10.0}
+  cpm2-1200: {vgs_on_v: 20.0}
+  irfs7730pbf: {vgs_on_v: 10.0}

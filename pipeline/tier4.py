@@ -146,7 +146,7 @@ VENDOR_SPEED_SCOPE_NOTES = {
         ),
         "historical": (
             "Older recorded text reported a golden adaptive failure "
-            "('no raw output / rc=1', fidelity_speed_research.md section 2) "
+            "('no raw output / rc=1', development-log.md retired-documents register) "
             "and pinned a contract N/A; the recorded "
             "reports/comparison/speedup_benchmark.json case long_adaptive "
             "holds a completed adaptive golden arm (golden_completed=true). "
@@ -157,7 +157,7 @@ VENDOR_SPEED_SCOPE_NOTES = {
         ),
         "source": (
             "config/inputs/cpm2-1200.yaml pins.pin_order_semantic (Tj); "
-            "docs/fidelity_speed_research.md section 2; "
+            "docs/development-log.md (retired-documents register) section 2; "
             "reports/comparison/speedup_benchmark.json cases.long_adaptive"
         ),
     },

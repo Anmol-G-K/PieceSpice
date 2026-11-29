@@ -40,7 +40,7 @@ ROOT = Path(__file__).resolve().parents[2]
 REPORT_DIR = ROOT / "reports" / "comparison"
 
 # Reused project guard from pipeline/tier3.py::run_vendor (see the completion
-# guard in docs/fidelity_speed_research.md).  Kept named so provenance can
+# guard in docs/development-log.md (retired-documents register)).  Kept named so provenance can
 # label them as reused project decisions, not new tolerances.
 T_LAST_FRACTION = 0.999
 TRACE_POINT_FRACTION = 0.5

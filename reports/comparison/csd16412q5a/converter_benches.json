@@ -1,0 +1,45 @@
+{
+  "boost": {
+    "eff_delta_pct": 0.033957216263047485,
+    "golden": {
+      "eff": 95.44311666791785,
+      "engine": "ltspice",
+      "il": 4.179277346932813,
+      "pin": 50.15132816319376,
+      "status": "ok",
+      "topology": "boost",
+      "vendor": "csd16412q5a",
+      "vout": 23.966474246156615
+    },
+    "solver": {
+      "eff": 95.4770738841809,
+      "expected_vout": 25.0,
+      "il": 4.1847887025534805,
+      "pin": 50.21746443064176,
+      "status": "ok",
+      "steps": 78928,
+      "topology": "boost",
+      "vendor": "csd16412q5a",
+      "vout": 23.98653762856309
+    },
+    "vout_delta_v": 0.02006338240647665
+  },
+  "flyback": {
+    "golden": {
+      "eff": 80.46266338102207,
+      "engine": "ltspice",
+      "il": 0.5555622847727054,
+      "pin": 4.05069078288532,
+      "status": "ok",
+      "topology": "flyback",
+      "vendor": "csd16412q5a",
+      "vout": 4.036888460955481
+    },
+    "solver": {
+      "reason": "UnsupportedConstruct: 'element:K' is outside the PieceSpice solver envelope (C:\\Users\\GNKRISHNAN\\Documents\\GitHub\\PieceSpice\\reports\\models\\_bench_flyback_csd16412q5a.cir:88: K1); route the circuit to the external SPICE engine",
+      "status": "n/a",
+      "topology": "flyback",
+      "vendor": "csd16412q5a"
+    }
+  }
+}

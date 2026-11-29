@@ -107,7 +107,10 @@ def _new_figure(figsize: Tuple[float, float] = (10.5, 5.8)):
 # resolution logic stays here (house rule: helpers own figure paths).
 # ---------------------------------------------------------------------------
 FIGURES_ROOT = Path(__file__).resolve().parents[1] / "figures"
-_VALID_TIERS = (None, "tier2", "tier3")
+#: Figure subdirectories. Every tier writes the *same* plot set into its own
+#: folder, so a device's figures are comparable across tiers by name alone.
+#: ``engine`` is the custom solver executing the same ROM.
+_VALID_TIERS = (None, "tier2", "tier3", "tier3_simplis", "tier4", "engine")
 
 
 def figure_path(vendor: str, filename: str, tier: Optional[str] = None) -> Path:

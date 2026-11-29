@@ -200,7 +200,8 @@ SPEED_EFFECT_MIN = 1.05
 SPEED_CI_CONFIDENCE = 0.95
 SPEED_CI_RESAMPLES = 2000
 ZERO_CURRENT_FRAC = 0.01         # anchor tolerance, not a measured current
-# Equal-sandbox completion guard from deep_spice_fidelity_speed_research.md
+# Equal-sandbox completion guard; see docs/development-log.md
+# (retired-documents register)
 # section 2.1 item 4: both arms must reach the same final time.
 DPT_WINDOW_REL_TOL = 1e-9
 # Probe *location* (in tanh cutoff widths) for the emitted ANN gate guard.
@@ -227,7 +228,7 @@ PROVENANCE: dict[str, dict[str, Any]] = {
         "kind": "measured",
     },
     "static_score_estimator": {
-        "source": "docs/fidelity_speed_research.md:89-100; notebooks/05_comprehensive_validation_report.ipynb:2245; reports/comparison/<vendor>/full_sweep_comparison.json (rel_rmse_pct == peak_rmse_pct per row)",
+        "source": "docs/development-log.md (retired-documents register); notebooks/05_comprehensive_validation_report.ipynb:2245; reports/comparison/<vendor>/full_sweep_comparison.json (rel_rmse_pct == peak_rmse_pct per row)",
         "kind": "measured",
         "rationale": "G1 gates the arithmetic mean of per-curve peak-normalised rel RMSE; median and span values stay in the record as diagnostics",
     },
@@ -247,11 +248,11 @@ PROVENANCE: dict[str, dict[str, Any]] = {
         "relaxed_trap_default": {
             "irfs7730pbf": {
                 "bars_vds_id_pct": (10.0, 0.60),
-                "source": "docs/plans/phase_vi_research_framework.md section 3.3 (user-accepted relaxation); canonical C0 IRFS measured (9.999276, 0.575138) percent Vds/Id",
+                "source": "docs/development-log.md (retired-documents register) section 3.3 (user-accepted relaxation); canonical C0 IRFS measured (9.999276, 0.575138) percent Vds/Id",
             },
             "cpm2-1200": {
                 "bars_vds_id_pct": (3.0, 0.261),
-                "source": "docs/plans/phase_vi_research_framework.md section 3.3 (user-accepted relaxation)",
+                "source": "docs/development-log.md (retired-documents register) section 3.3 (user-accepted relaxation)",
             },
             "kind": "project_decision",
             "scope": "trap/default only; TI/EPC and all gear-both bars unchanged",
@@ -358,7 +359,7 @@ PROVENANCE: dict[str, dict[str, Any]] = {
         "source": "local://unified_rom_spec.md section 2.3 (Yang/Tung figures CONDITIONAL)",
     },
     "dpt_window_equality": {
-        "source": "docs/deep_spice_fidelity_speed_research.md section 2.1 item 4 (both arms reach the same t_last, relative difference <= 1e-9)",
+        "source": "docs/development-log.md (retired-documents register) section 2.1 item 4 (both arms reach the same t_last, relative difference <= 1e-9)",
         "kind": "source_derived",
     },
     "ann_gate_probe": {
@@ -402,7 +403,7 @@ PROVENANCE: dict[str, dict[str, Any]] = {
         "rationale": "all scored bars come from the validated policy; the file path, schema, source labels and SHA-256 are copied into the record; a malformed file fails closed, an absent file uses the documented legacy-constant fallback",
     },
     "hybrid_basis": {
-        "source": "docs/plans/phase_vi_research_framework.md sections 2.2, 3.2 and 3.3 (C0 base plus ANN residual; independent data-driven ROM; golden timing bars)",
+        "source": "docs/development-log.md (retired-documents register) sections 2.2, 3.2 and 3.3 (C0 base plus ANN residual; independent data-driven ROM; golden timing bars)",
         "kind": "project_decision",
         "rationale": "hybrid is an explicit non-default basis with keyed artifacts; canonical C0 remains the default and ANN keeps its own record",
     },
