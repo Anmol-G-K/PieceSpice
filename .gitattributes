@@ -53,9 +53,9 @@
 *.net           linguist-language=SPICE
 *.cir           linguist-language=SPICE
 # Executed notebooks are documentation, not the project's source-language share.
-*.ipynb         linguist-documentation=true
+*.ipynb         linguist-documentation linguist-vendored
 # The generated validation report is an artifact, not authored HTML.
-reports/*.html  linguist-generated=true linguist-documentation=true
+reports/*.html  linguist-generated linguist-vendored
 
 # --- Export hygiene (git archive) ---
 .github export-ignore
