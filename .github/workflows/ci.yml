@@ -65,6 +65,10 @@ jobs:
           status=0
           while IFS= read -r f; do
             [ -z "$f" ] && continue
+            filter=$(git check-attr filter -- "$f" | sed 's/.*: //')
+            if [ "$filter" != "git-crypt" ]; then
+              continue
+            fi
             git cat-file -p "HEAD:$f" > "$tmp"
             magic=$(od -An -tx1 -N 10 "$tmp" | tr -d ' \n')
             if [ "$magic" != "$expect" ]; then

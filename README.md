@@ -27,10 +27,10 @@
 
 </div>
 
-> [!WARNING]
-> **Development branch.** This is `dev`; APIs, records and generated artifacts
-> may move. A measured number is current only when its JSON record and the code
-> revision are named.
+> [!NOTE]
+> **Main branch.** This is `main`; unreleased work may still be on `dev`.
+> A measured number is current only when its JSON record and the code revision
+> are named.
 
 ---
 
@@ -95,8 +95,9 @@ which any of them may be claimed are in
 | [`docs/vendor_model_defects.md`](docs/vendor_model_defects.md) | VM-01…VM-12 and HOST-01/02, with the datasheet-vs-golden caveat |
 | [`docs/development-log.md`](docs/development-log.md) | Chronological record of every change, newest first |
 
-> `docs/**` is git-crypt encrypted: without the key the results and docs do not
-> render on GitHub. `README.md` is plaintext.
+> The public documentation listed above is plaintext on `main`.
+> `docs/custom-solver.md`, `docs/development-log.md` and `docs/research/**`
+> remain git-crypt encrypted.
 
 ## Status at a glance
 
