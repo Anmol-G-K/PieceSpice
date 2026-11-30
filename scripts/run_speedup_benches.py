@@ -88,6 +88,7 @@ def _engine_rom_arm(vendor: str, bench: str) -> dict:
         cfg = _yaml.safe_load((ROOT / "config" / "converter.yaml")
                               .read_text(encoding="utf-8"))
         cond = cfg["conditions"]
+        sim = cond.get("simulation") or {}
         conditions = BuckConditions(
             vbus=pick(cond, "vbus_v", "vbus", default=12.0),
             vgs_on=pick(cond, "vgs_on_v", "vgs_on", default=5.0),
@@ -97,13 +98,18 @@ def _engine_rom_arm(vendor: str, bench: str) -> dict:
             c_out_f=pick(cond, "c_out_f", default=22e-6),
             r_load=pick(cond, "r_load_ohm", "r_load", default=5.0),
             edge_time=pick(cond, "edge_time_s", "edge_time", default=20e-9),
-            cycles=int(pick(cond, "cycles", default=20)),
+            cycles=int(pick(sim, "cycles", default=20)),
+            max_step_fraction=pick(sim, "max_step_fraction_of_period",
+                                   default=1 / 200.0),
+            dcr_ohm=pick(cond, "inductor_dcr_ohm", default=0.006),
+            esr_ohm=float((cond.get("output_filter") or {}).get("esr_ohm", 0.004)),
         )
         circuit = buck(rom, conditions)
     else:
         cfg = _yaml.safe_load((ROOT / "config" / "converter_boost.yaml")
                               .read_text(encoding="utf-8"))
         cond = cfg["conditions"]
+        sim = cond.get("simulation") or {}
         conditions = BoostConditions(
             vbus=pick(cond, "vbus_v", "vin_v", "vbus", default=12.0),
             vgs_on=pick(cond, "vgs_on_v", "vgs_on", default=5.0),
@@ -113,10 +119,17 @@ def _engine_rom_arm(vendor: str, bench: str) -> dict:
             c_out_f=pick(cond, "c_out_f", default=22e-6),
             r_load=pick(cond, "r_load_ohm", "r_load", default=12.0),
             edge_time=pick(cond, "edge_time_s", "edge_time", default=20e-9),
-            cycles=int(pick(cond, "cycles", default=20)),
+            cycles=int(pick(sim, "cycles", default=20)),
+            max_step_fraction=pick(sim, "max_step_fraction_of_period",
+                                   default=1 / 200.0),
+            dcr_ohm=pick(cond, "inductor_dcr_ohm", default=0.006),
+            esr_ohm=float((cond.get("output_filter") or {}).get("esr_ohm", 0.004)),
         )
         circuit = boost(rom, conditions)
 
+    # Warm the JIT before timing: the first solve of a new circuit shape
+    # compiles, and it was being charged to whichever vendor ran first.
+    solve_transient(circuit, engine="compiled")
     started = _time.perf_counter()
     result = solve_transient(circuit, engine="compiled")
     wall = _time.perf_counter() - started

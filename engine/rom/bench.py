@@ -193,6 +193,8 @@ class BuckConditions:
     diode_n: float = 1.0
     diode_rs: float = 0.02
     diode_cjo: float = 200e-12
+    dcr_ohm: float = 0.006
+    esr_ohm: float = 0.004
     max_step_fraction: float = 1.0 / 200.0
 
 
@@ -215,6 +217,8 @@ class BoostConditions:
     diode_n: float = 1.0
     diode_rs: float = 0.02
     diode_cjo: float = 200e-12
+    dcr_ohm: float = 0.006
+    esr_ohm: float = 0.004
     max_step_fraction: float = 1.0 / 200.0
 
 
@@ -270,9 +274,13 @@ def buck(rom: SolverRom, conditions: BuckConditions | None = None, *,
         Element(name="Vgs", kind=ElementKind.VSOURCE, nodes=("gate", "sw"),
                 waveform=_gate_pulse(cond, period)),
         Element(name="Lout", kind=ElementKind.INDUCTOR,
-                nodes=("sw", "vout"), value=cond.l_h),
+                nodes=("sw", "lx"), value=cond.l_h),
+        Element(name="Rdcr", kind=ElementKind.RESISTOR,
+                nodes=("lx", "vout"), value=cond.dcr_ohm),
         Element(name="Cout", kind=ElementKind.CAPACITOR,
-                nodes=("vout", "0"), value=cond.c_out_f),
+                nodes=("vout_c", "0"), value=cond.c_out_f),
+        Element(name="Resr", kind=ElementKind.RESISTOR,
+                nodes=("vout", "vout_c"), value=cond.esr_ohm),
         Element(name="Rload", kind=ElementKind.RESISTOR,
                 nodes=("vout", "0"), value=cond.r_load),
     )
@@ -306,11 +314,15 @@ def boost(rom: SolverRom, conditions: BoostConditions | None = None, *,
         Element(name="Vbus", kind=ElementKind.VSOURCE, nodes=("bus", "0"),
                 waveform=Waveform.constant(cond.vbus)),
         Element(name="Lout", kind=ElementKind.INDUCTOR,
-                nodes=("bus", "sw"), value=cond.l_h),
+                nodes=("bus", "swl"), value=cond.l_h),
+        Element(name="Rdcr", kind=ElementKind.RESISTOR,
+                nodes=("swl", "sw"), value=cond.dcr_ohm),
         Element(name="Vgs", kind=ElementKind.VSOURCE, nodes=("gate", "0"),
                 waveform=_gate_pulse(cond, period)),
         Element(name="Cout", kind=ElementKind.CAPACITOR,
-                nodes=("vout", "0"), value=cond.c_out_f),
+                nodes=("vout_c", "0"), value=cond.c_out_f),
+        Element(name="Resr", kind=ElementKind.RESISTOR,
+                nodes=("vout", "vout_c"), value=cond.esr_ohm),
         Element(name="Rload", kind=ElementKind.RESISTOR,
                 nodes=("vout", "0"), value=cond.r_load),
     )

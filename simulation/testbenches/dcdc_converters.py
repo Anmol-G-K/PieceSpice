@@ -112,13 +112,17 @@ def build_boost_netlist(model: Mapping[str, Any],
     period, edge, on_time, max_step = _drive(model, config)
     t_end = int(cond["simulation"]["cycles"]) * period
 
-    nodes = {"drain": "sw", "gate": "glu", "source": "0"}
+    nodes = {"drain": "sw", "gate": "glu", "source": "0", "tj": "tj"}
+    # A fourth Tj port is a real port: leaving it unbound aborts LTspice (VM-10).
+    thermal = (f"Vtj tj 0 {float(op.get('temperature_c', 25.0)):g}"
+               if "tj" in model["pin_roles"] else None)
     text = _deck(
         f"* BOOST {model['vendor']} {model['tier_key']}",
         f".include {model['library']}",
         f"Vbus vin 0 DC {vin:g}",
         f"Lout vin swl {_check_positive(op['l_h'], 'l_h'):g}",
         f"Rdcr swl sw {float(op['inductor_dcr_ohm']):g}",
+        *([thermal] if thermal else []),
         _x_line("dut", model["subcircuit"], model["pin_roles"], nodes),
         f"Vg glu 0 PULSE(0 {vgs:g} 0 {edge:g} {edge:g} {on_time:g} {period:g})",
         # Rectifier: anode at the switch node, cathode at the output.

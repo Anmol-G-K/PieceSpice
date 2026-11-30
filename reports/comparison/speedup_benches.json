@@ -1,6 +1,6 @@
 {
   "schema": "piecespice.speedup_benches/1.0",
-  "measured_at": "2026-11-30T15:53:49+00:00",
+  "measured_at": "2026-11-30T17:11:22+00:00",
   "host": {
     "platform": "win32"
   },
@@ -16,7 +16,7 @@
         "arms": {
           "golden": {
             "ltspice": {
-              "wall_s": 26.9418,
+              "wall_s": 35.9422,
               "points": 155329
             },
             "engine": {
@@ -27,14 +27,14 @@
           },
           "t4ann": {
             "ltspice": {
-              "wall_s": 18.349,
+              "wall_s": 22.6251,
               "points": 103060
             },
             "engine": {
-              "wall_s": 1.9463,
-              "points": 7830,
-              "steps": 7829,
-              "vout_v": 6.2693
+              "wall_s": 2.1035,
+              "points": 153037,
+              "steps": 153036,
+              "vout_v": 5.1532
             }
           }
         },
@@ -46,24 +46,24 @@
             "compares": "same vendor model, two engines"
           },
           "ii_t4ann_engine_vs_t4ann_ltspice": {
-            "speedup": 9.428,
+            "speedup": 10.756,
             "status": "measured",
             "compares": "same ROM, two engines -- the solver claim"
           },
           "iii_t4ann_engine_vs_golden_ltspice": {
-            "speedup": 13.843,
+            "speedup": 17.087,
             "status": "measured",
             "compares": "different device models and different engines; a bench-level number, not a solver claim",
             "note": "the models are not interchangeable: the golden arm is the vendor netlist, the engine arm is the T4_ann ROM"
           }
         },
-        "elapsed_s": 124.4
+        "elapsed_s": 141.1
       },
       "csd16412q5a": {
         "arms": {
           "golden": {
             "ltspice": {
-              "wall_s": 207.6956,
+              "wall_s": 231.642,
               "points": 1082064
             },
             "engine": {
@@ -74,14 +74,14 @@
           },
           "t4ann": {
             "ltspice": {
-              "wall_s": 18.7907,
+              "wall_s": 19.1814,
               "points": 102658
             },
             "engine": {
-              "wall_s": 0.1865,
-              "points": 9821,
-              "steps": 9820,
-              "vout_v": 9.0938
+              "wall_s": 2.5744,
+              "points": 147958,
+              "steps": 147957,
+              "vout_v": 5.1112
             }
           }
         },
@@ -93,24 +93,24 @@
             "compares": "same vendor model, two engines"
           },
           "ii_t4ann_engine_vs_t4ann_ltspice": {
-            "speedup": 100.754,
+            "speedup": 7.451,
             "status": "measured",
             "compares": "same ROM, two engines -- the solver claim"
           },
           "iii_t4ann_engine_vs_golden_ltspice": {
-            "speedup": 1113.649,
+            "speedup": 89.979,
             "status": "measured",
             "compares": "different device models and different engines; a bench-level number, not a solver claim",
             "note": "the models are not interchangeable: the golden arm is the vendor netlist, the engine arm is the T4_ann ROM"
           }
         },
-        "elapsed_s": 305.2
+        "elapsed_s": 334.6
       },
       "cpm2-1200": {
         "arms": {
           "golden": {
             "ltspice": {
-              "wall_s": 21.4525,
+              "wall_s": 22.9084,
               "points": 101208
             },
             "engine": {
@@ -121,14 +121,14 @@
           },
           "t4ann": {
             "ltspice": {
-              "wall_s": 14.2238,
+              "wall_s": 15.256,
               "points": 75728
             },
             "engine": {
-              "wall_s": 0.1197,
-              "points": 8000,
-              "steps": 7999,
-              "vout_v": 7.664
+              "wall_s": 1.9704,
+              "points": 138696,
+              "steps": 138695,
+              "vout_v": 5.1384
             }
           }
         },
@@ -140,24 +140,24 @@
             "compares": "same vendor model, two engines"
           },
           "ii_t4ann_engine_vs_t4ann_ltspice": {
-            "speedup": 118.829,
+            "speedup": 7.743,
             "status": "measured",
             "compares": "same ROM, two engines -- the solver claim"
           },
           "iii_t4ann_engine_vs_golden_ltspice": {
-            "speedup": 179.219,
+            "speedup": 11.626,
             "status": "measured",
             "compares": "different device models and different engines; a bench-level number, not a solver claim",
             "note": "the models are not interchangeable: the golden arm is the vendor netlist, the engine arm is the T4_ann ROM"
           }
         },
-        "elapsed_s": 113.9
+        "elapsed_s": 128.6
       },
       "irfs7730pbf": {
         "arms": {
           "golden": {
             "ltspice": {
-              "wall_s": 14.8363,
+              "wall_s": 16.6007,
               "points": 90325
             },
             "engine": {
@@ -168,14 +168,14 @@
           },
           "t4ann": {
             "ltspice": {
-              "wall_s": 15.3938,
+              "wall_s": 16.1638,
               "points": 79917
             },
             "engine": {
-              "wall_s": 0.1564,
-              "points": 12029,
-              "steps": 12028,
-              "vout_v": 8.55
+              "wall_s": 2.55,
+              "points": 165083,
+              "steps": 165082,
+              "vout_v": 4.9236
             }
           }
         },
@@ -187,18 +187,18 @@
             "compares": "same vendor model, two engines"
           },
           "ii_t4ann_engine_vs_t4ann_ltspice": {
-            "speedup": 98.426,
+            "speedup": 6.339,
             "status": "measured",
             "compares": "same ROM, two engines -- the solver claim"
           },
           "iii_t4ann_engine_vs_golden_ltspice": {
-            "speedup": 94.861,
+            "speedup": 6.51,
             "status": "measured",
             "compares": "different device models and different engines; a bench-level number, not a solver claim",
             "note": "the models are not interchangeable: the golden arm is the vendor netlist, the engine arm is the T4_ann ROM"
           }
         },
-        "elapsed_s": 135.7
+        "elapsed_s": 150.0
       }
     },
     "boost": {
@@ -206,7 +206,7 @@
         "arms": {
           "golden": {
             "ltspice": {
-              "wall_s": 6.476,
+              "wall_s": 7.7595,
               "points": 64029
             },
             "engine": {
@@ -217,14 +217,14 @@
           },
           "t4ann": {
             "ltspice": {
-              "wall_s": 5.2069,
+              "wall_s": 6.1443,
               "points": 53345
             },
             "engine": {
-              "wall_s": 0.0957,
-              "points": 6533,
-              "steps": 6532,
-              "vout_v": 29.0991
+              "wall_s": 1.2138,
+              "points": 104494,
+              "steps": 104493,
+              "vout_v": 24.4101
             }
           }
         },
@@ -236,24 +236,24 @@
             "compares": "same vendor model, two engines"
           },
           "ii_t4ann_engine_vs_t4ann_ltspice": {
-            "speedup": 54.409,
+            "speedup": 5.062,
             "status": "measured",
             "compares": "same ROM, two engines -- the solver claim"
           },
           "iii_t4ann_engine_vs_golden_ltspice": {
-            "speedup": 67.67,
+            "speedup": 6.393,
             "status": "measured",
             "compares": "different device models and different engines; a bench-level number, not a solver claim",
             "note": "the models are not interchangeable: the golden arm is the vendor netlist, the engine arm is the T4_ann ROM"
           }
         },
-        "elapsed_s": 75.8
+        "elapsed_s": 87.9
       },
       "csd16412q5a": {
         "arms": {
           "golden": {
             "ltspice": {
-              "wall_s": 125.0532,
+              "wall_s": 129.8005,
               "points": 944945
             },
             "engine": {
@@ -264,14 +264,14 @@
           },
           "t4ann": {
             "ltspice": {
-              "wall_s": 7.0777,
+              "wall_s": 7.518,
               "points": 62903
             },
             "engine": {
-              "wall_s": 0.0958,
-              "points": 6259,
-              "steps": 6258,
-              "vout_v": 29.2597
+              "wall_s": 1.3927,
+              "points": 104318,
+              "steps": 104317,
+              "vout_v": 24.4105
             }
           }
         },
@@ -283,28 +283,71 @@
             "compares": "same vendor model, two engines"
           },
           "ii_t4ann_engine_vs_t4ann_ltspice": {
-            "speedup": 73.88,
+            "speedup": 5.398,
             "status": "measured",
             "compares": "same ROM, two engines -- the solver claim"
           },
           "iii_t4ann_engine_vs_golden_ltspice": {
-            "speedup": 1305.357,
+            "speedup": 93.201,
             "status": "measured",
             "compares": "different device models and different engines; a bench-level number, not a solver claim",
             "note": "the models are not interchangeable: the golden arm is the vendor netlist, the engine arm is the T4_ann ROM"
           }
         },
-        "elapsed_s": 206.2
+        "elapsed_s": 222.0
       },
       "cpm2-1200": {
-        "status": "failed",
-        "why": "ConverterModelError: no external node mapped for DUT role 'tj'"
+        "arms": {
+          "golden": {
+            "ltspice": {
+              "wall_s": 8.0347,
+              "points": 59149
+            },
+            "engine": {
+              "wall_s": null,
+              "status": "refused",
+              "why": "UnsupportedConstruct: '.param' is outside the PieceSpice solver envelope (C:\\Users\\GNKRISHNAN\\Documents\\GitHub\\PieceSpice\\reports\\models\\_benc"
+            }
+          },
+          "t4ann": {
+            "ltspice": {
+              "wall_s": 6.4302,
+              "points": 57702
+            },
+            "engine": {
+              "wall_s": 1.1949,
+              "points": 94978,
+              "steps": 94977,
+              "vout_v": 24.288
+            }
+          }
+        },
+        "speedups": {
+          "i_golden_engine_vs_golden_ltspice": {
+            "speedup": null,
+            "status": "not_measured",
+            "why": "one arm has no measured wall time",
+            "compares": "same vendor model, two engines"
+          },
+          "ii_t4ann_engine_vs_t4ann_ltspice": {
+            "speedup": 5.381,
+            "status": "measured",
+            "compares": "same ROM, two engines -- the solver claim"
+          },
+          "iii_t4ann_engine_vs_golden_ltspice": {
+            "speedup": 6.724,
+            "status": "measured",
+            "compares": "different device models and different engines; a bench-level number, not a solver claim",
+            "note": "the models are not interchangeable: the golden arm is the vendor netlist, the engine arm is the T4_ann ROM"
+          }
+        },
+        "elapsed_s": 97.0
       },
       "irfs7730pbf": {
         "arms": {
           "golden": {
             "ltspice": {
-              "wall_s": 6.3266,
+              "wall_s": 6.6662,
               "points": 66140
             },
             "engine": {
@@ -315,14 +358,14 @@
           },
           "t4ann": {
             "ltspice": {
-              "wall_s": 5.8818,
+              "wall_s": 6.1112,
               "points": 57003
             },
             "engine": {
-              "wall_s": 0.1253,
-              "points": 6554,
-              "steps": 6553,
-              "vout_v": 28.0886
+              "wall_s": 2.0117,
+              "points": 101567,
+              "steps": 101566,
+              "vout_v": 23.4453
             }
           }
         },
@@ -334,18 +377,18 @@
             "compares": "same vendor model, two engines"
           },
           "ii_t4ann_engine_vs_t4ann_ltspice": {
-            "speedup": 46.942,
+            "speedup": 3.038,
             "status": "measured",
             "compares": "same ROM, two engines -- the solver claim"
           },
           "iii_t4ann_engine_vs_golden_ltspice": {
-            "speedup": 50.492,
+            "speedup": 3.314,
             "status": "measured",
             "compares": "different device models and different engines; a bench-level number, not a solver claim",
             "note": "the models are not interchangeable: the golden arm is the vendor netlist, the engine arm is the T4_ann ROM"
           }
         },
-        "elapsed_s": 119.8
+        "elapsed_s": 137.4
       }
     },
     "dpt": {
