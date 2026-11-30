@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+title: PieceSpice
+message: If you use this framework in published work, please cite the version you used.
+type: software
+authors:
+  - family-names: Govindarajapuram Krishnan
+    given-names: Anmol
+license: MIT
+repository-code: https://github.com/Anmol-G-K/PieceSpice
+version: 0.2.0-alpha.1
+date-released: 2026-11-30
+keywords:
+  - power electronics
+  - SPICE
+  - behavioral modelling
+  - piecewise linear
+  - model order reduction
+abstract: >-
+  A framework that turns a vendor SPICE device model into a compact piecewise
+  linear subcircuit that runs in standard SPICE, plus a separate solver that
+  consumes those tables.

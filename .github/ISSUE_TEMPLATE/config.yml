@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security report
+    url: https://github.com/Anmol-G-K/PieceSpice/security/policy
+    about: Do not open a public issue for a vulnerability — use private reporting.
