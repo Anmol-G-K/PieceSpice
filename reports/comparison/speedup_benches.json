@@ -1,0 +1,505 @@
+{
+  "schema": "piecespice.speedup_benches/1.0",
+  "measured_at": "2026-11-30T12:45:48+00:00",
+  "host": {
+    "platform": "win32"
+  },
+  "definition": {
+    "speedup": "wall time of the left arm / wall time of the right arm",
+    "wall_time": "process wall clock for the whole run, one execution; no repetition and no median, so a single slow run moves the number",
+    "caveat": "the LTspice arm carries process start-up; the engine arm does not, which flatters the engine on short runs"
+  },
+  "benches": {
+    "buck": {
+      "epc2216": {
+        "arms": {
+          "golden": {
+            "ltspice": {
+              "wall_s": 28.5696,
+              "points": 155329
+            },
+            "engine": {
+              "wall_s": null,
+              "status": "refused",
+              "why": "UnsupportedConstruct: '.param' is outside the PieceSpice solver envelope (C:\\Users\\GNKRISHNAN\\Documents\\GitHub\\PieceSpice\\reports\\models\\_benc"
+            }
+          },
+          "t4ann": {
+            "ltspice": {
+              "wall_s": 18.9067,
+              "points": 103060
+            },
+            "engine": {
+              "wall_s": null,
+              "status": "refused",
+              "why": "NotYetImplemented: 'G:VALUE' is declared in the solver envelope but is not implemented yet; do not approximate it"
+            }
+          }
+        },
+        "speedups": {
+          "i_golden_engine_vs_golden_ltspice": {
+            "speedup": null,
+            "status": "not_measured",
+            "why": "one arm has no measured wall time",
+            "compares": "same vendor model, two engines"
+          },
+          "ii_t4ann_engine_vs_t4ann_ltspice": {
+            "speedup": null,
+            "status": "not_measured",
+            "why": "one arm has no measured wall time",
+            "compares": "same ROM, two engines -- the solver claim"
+          },
+          "iii_t4ann_engine_vs_golden_ltspice": {
+            "speedup": null,
+            "status": "not_measured",
+            "why": "one arm has no measured wall time",
+            "compares": "different device models and different engines; a bench-level number, not a solver claim",
+            "note": "the models are not interchangeable: the golden arm is the vendor netlist, the engine arm is the T4_ann ROM"
+          }
+        },
+        "elapsed_s": 50.8
+      },
+      "csd16412q5a": {
+        "arms": {
+          "golden": {
+            "ltspice": {
+              "wall_s": 203.7646,
+              "points": 1082064
+            },
+            "engine": {
+              "wall_s": null,
+              "status": "refused",
+              "why": "UnsupportedConstruct: '.param' is outside the PieceSpice solver envelope (C:\\Users\\GNKRISHNAN\\Documents\\GitHub\\PieceSpice\\reports\\models\\_benc"
+            }
+          },
+          "t4ann": {
+            "ltspice": {
+              "wall_s": 18.532,
+              "points": 102658
+            },
+            "engine": {
+              "wall_s": null,
+              "status": "refused",
+              "why": "NotYetImplemented: 'G:VALUE' is declared in the solver envelope but is not implemented yet; do not approximate it"
+            }
+          }
+        },
+        "speedups": {
+          "i_golden_engine_vs_golden_ltspice": {
+            "speedup": null,
+            "status": "not_measured",
+            "why": "one arm has no measured wall time",
+            "compares": "same vendor model, two engines"
+          },
+          "ii_t4ann_engine_vs_t4ann_ltspice": {
+            "speedup": null,
+            "status": "not_measured",
+            "why": "one arm has no measured wall time",
+            "compares": "same ROM, two engines -- the solver claim"
+          },
+          "iii_t4ann_engine_vs_golden_ltspice": {
+            "speedup": null,
+            "status": "not_measured",
+            "why": "one arm has no measured wall time",
+            "compares": "different device models and different engines; a bench-level number, not a solver claim",
+            "note": "the models are not interchangeable: the golden arm is the vendor netlist, the engine arm is the T4_ann ROM"
+          }
+        },
+        "elapsed_s": 222.6
+      },
+      "cpm2-1200": {
+        "arms": {
+          "golden": {
+            "ltspice": {
+              "wall_s": 21.4194,
+              "points": 101208
+            },
+            "engine": {
+              "wall_s": null,
+              "status": "refused",
+              "why": "UnsupportedConstruct: '.param' is outside the PieceSpice solver envelope (C:\\Users\\GNKRISHNAN\\Documents\\GitHub\\PieceSpice\\reports\\models\\_benc"
+            }
+          },
+          "t4ann": {
+            "ltspice": {
+              "wall_s": 14.4679,
+              "points": 75728
+            },
+            "engine": {
+              "wall_s": null,
+              "status": "refused",
+              "why": "NotYetImplemented: 'G:VALUE' is declared in the solver envelope but is not implemented yet; do not approximate it"
+            }
+          }
+        },
+        "speedups": {
+          "i_golden_engine_vs_golden_ltspice": {
+            "speedup": null,
+            "status": "not_measured",
+            "why": "one arm has no measured wall time",
+            "compares": "same vendor model, two engines"
+          },
+          "ii_t4ann_engine_vs_t4ann_ltspice": {
+            "speedup": null,
+            "status": "not_measured",
+            "why": "one arm has no measured wall time",
+            "compares": "same ROM, two engines -- the solver claim"
+          },
+          "iii_t4ann_engine_vs_golden_ltspice": {
+            "speedup": null,
+            "status": "not_measured",
+            "why": "one arm has no measured wall time",
+            "compares": "different device models and different engines; a bench-level number, not a solver claim",
+            "note": "the models are not interchangeable: the golden arm is the vendor netlist, the engine arm is the T4_ann ROM"
+          }
+        },
+        "elapsed_s": 36.0
+      },
+      "irfs7730pbf": {
+        "arms": {
+          "golden": {
+            "ltspice": {
+              "wall_s": 14.9282,
+              "points": 90325
+            },
+            "engine": {
+              "wall_s": null,
+              "status": "refused",
+              "why": "UnsupportedConstruct: 'element:M' is outside the PieceSpice solver envelope (C:\\Users\\GNKRISHNAN\\Documents\\GitHub\\PieceSpice\\reports\\models\\_b"
+            }
+          },
+          "t4ann": {
+            "ltspice": {
+              "wall_s": 14.9217,
+              "points": 79917
+            },
+            "engine": {
+              "wall_s": null,
+              "status": "refused",
+              "why": "NotYetImplemented: 'G:VALUE' is declared in the solver envelope but is not implemented yet; do not approximate it"
+            }
+          }
+        },
+        "speedups": {
+          "i_golden_engine_vs_golden_ltspice": {
+            "speedup": null,
+            "status": "not_measured",
+            "why": "one arm has no measured wall time",
+            "compares": "same vendor model, two engines"
+          },
+          "ii_t4ann_engine_vs_t4ann_ltspice": {
+            "speedup": null,
+            "status": "not_measured",
+            "why": "one arm has no measured wall time",
+            "compares": "same ROM, two engines -- the solver claim"
+          },
+          "iii_t4ann_engine_vs_golden_ltspice": {
+            "speedup": null,
+            "status": "not_measured",
+            "why": "one arm has no measured wall time",
+            "compares": "different device models and different engines; a bench-level number, not a solver claim",
+            "note": "the models are not interchangeable: the golden arm is the vendor netlist, the engine arm is the T4_ann ROM"
+          }
+        },
+        "elapsed_s": 30.0
+      }
+    },
+    "boost": {
+      "epc2216": {
+        "arms": {
+          "golden": {
+            "ltspice": {
+              "wall_s": 6.5558,
+              "points": 64029
+            },
+            "engine": {
+              "wall_s": null,
+              "status": "refused",
+              "why": "UnsupportedConstruct: '.param' is outside the PieceSpice solver envelope (C:\\Users\\GNKRISHNAN\\Documents\\GitHub\\PieceSpice\\reports\\models\\_benc"
+            }
+          },
+          "t4ann": {
+            "ltspice": {
+              "wall_s": 5.4859,
+              "points": 53345
+            },
+            "engine": {
+              "wall_s": null,
+              "status": "refused",
+              "why": "NotYetImplemented: 'G:VALUE' is declared in the solver envelope but is not implemented yet; do not approximate it"
+            }
+          }
+        },
+        "speedups": {
+          "i_golden_engine_vs_golden_ltspice": {
+            "speedup": null,
+            "status": "not_measured",
+            "why": "one arm has no measured wall time",
+            "compares": "same vendor model, two engines"
+          },
+          "ii_t4ann_engine_vs_t4ann_ltspice": {
+            "speedup": null,
+            "status": "not_measured",
+            "why": "one arm has no measured wall time",
+            "compares": "same ROM, two engines -- the solver claim"
+          },
+          "iii_t4ann_engine_vs_golden_ltspice": {
+            "speedup": null,
+            "status": "not_measured",
+            "why": "one arm has no measured wall time",
+            "compares": "different device models and different engines; a bench-level number, not a solver claim",
+            "note": "the models are not interchangeable: the golden arm is the vendor netlist, the engine arm is the T4_ann ROM"
+          }
+        },
+        "elapsed_s": 12.1
+      },
+      "csd16412q5a": {
+        "arms": {
+          "golden": {
+            "ltspice": {
+              "wall_s": null,
+              "status": "failed",
+              "why": "ValueError: not enough values to unpack (expected 2, got 1)"
+            },
+            "engine": {
+              "wall_s": null,
+              "status": "refused",
+              "why": "UnsupportedConstruct: '.param' is outside the PieceSpice solver envelope (C:\\Users\\GNKRISHNAN\\Documents\\GitHub\\PieceSpice\\reports\\models\\_benc"
+            }
+          },
+          "t4ann": {
+            "ltspice": {
+              "wall_s": 6.6666,
+              "points": 62903
+            },
+            "engine": {
+              "wall_s": null,
+              "status": "refused",
+              "why": "NotYetImplemented: 'G:VALUE' is declared in the solver envelope but is not implemented yet; do not approximate it"
+            }
+          }
+        },
+        "speedups": {
+          "i_golden_engine_vs_golden_ltspice": {
+            "speedup": null,
+            "status": "not_measured",
+            "why": "one arm has no measured wall time",
+            "compares": "same vendor model, two engines"
+          },
+          "ii_t4ann_engine_vs_t4ann_ltspice": {
+            "speedup": null,
+            "status": "not_measured",
+            "why": "one arm has no measured wall time",
+            "compares": "same ROM, two engines -- the solver claim"
+          },
+          "iii_t4ann_engine_vs_golden_ltspice": {
+            "speedup": null,
+            "status": "not_measured",
+            "why": "one arm has no measured wall time",
+            "compares": "different device models and different engines; a bench-level number, not a solver claim",
+            "note": "the models are not interchangeable: the golden arm is the vendor netlist, the engine arm is the T4_ann ROM"
+          }
+        },
+        "elapsed_s": 117.3
+      },
+      "cpm2-1200": {
+        "status": "failed",
+        "why": "ConverterModelError: no external node mapped for DUT role 'tj'"
+      },
+      "irfs7730pbf": {
+        "arms": {
+          "golden": {
+            "ltspice": {
+              "wall_s": 6.4446,
+              "points": 66140
+            },
+            "engine": {
+              "wall_s": null,
+              "status": "refused",
+              "why": "UnsupportedConstruct: 'element:M' is outside the PieceSpice solver envelope (C:\\Users\\GNKRISHNAN\\Documents\\GitHub\\PieceSpice\\reports\\models\\_b"
+            }
+          },
+          "t4ann": {
+            "ltspice": {
+              "wall_s": 5.9869,
+              "points": 57003
+            },
+            "engine": {
+              "wall_s": null,
+              "status": "refused",
+              "why": "NotYetImplemented: 'G:VALUE' is declared in the solver envelope but is not implemented yet; do not approximate it"
+            }
+          }
+        },
+        "speedups": {
+          "i_golden_engine_vs_golden_ltspice": {
+            "speedup": null,
+            "status": "not_measured",
+            "why": "one arm has no measured wall time",
+            "compares": "same vendor model, two engines"
+          },
+          "ii_t4ann_engine_vs_t4ann_ltspice": {
+            "speedup": null,
+            "status": "not_measured",
+            "why": "one arm has no measured wall time",
+            "compares": "same ROM, two engines -- the solver claim"
+          },
+          "iii_t4ann_engine_vs_golden_ltspice": {
+            "speedup": null,
+            "status": "not_measured",
+            "why": "one arm has no measured wall time",
+            "compares": "different device models and different engines; a bench-level number, not a solver claim",
+            "note": "the models are not interchangeable: the golden arm is the vendor netlist, the engine arm is the T4_ann ROM"
+          }
+        },
+        "elapsed_s": 12.5
+      }
+    },
+    "dpt": {
+      "epc2216": {
+        "source": "reports/comparison/epc2216/solver_validation_t4ann.json",
+        "arms": {
+          "golden": {
+            "wall_s": 1.3998085999992327,
+            "points": 7418
+          },
+          "t4ann_ltspice": {
+            "wall_s": 1.1718401000034646,
+            "points": 7194
+          },
+          "t4ann_engine": {
+            "wall_s": 0.06836130000010598,
+            "points": 7001
+          }
+        },
+        "speedups": {
+          "i_golden_engine_vs_golden_ltspice": {
+            "speedup": null,
+            "status": "not_measured",
+            "why": "the golden vendor netlist is outside the engine's closed envelope, so there is no golden-in-engine arm on this bench",
+            "compares": "same vendor model, two engines"
+          },
+          "ii_t4ann_engine_vs_t4ann_ltspice": {
+            "speedup": 17.142,
+            "status": "measured",
+            "compares": "same ROM, two engines -- the solver claim"
+          },
+          "iii_t4ann_engine_vs_golden_ltspice": {
+            "speedup": 20.477,
+            "status": "measured",
+            "compares": "different device models and different engines; a bench-level number, not a solver claim"
+          }
+        },
+        "elapsed_s": 0.0
+      },
+      "csd16412q5a": {
+        "source": "reports/comparison/csd16412q5a/solver_validation_t4ann.json",
+        "arms": {
+          "golden": {
+            "wall_s": 1.3382378000023891,
+            "points": 10189
+          },
+          "t4ann_ltspice": {
+            "wall_s": 1.1809161999990465,
+            "points": 7199
+          },
+          "t4ann_engine": {
+            "wall_s": 0.076642100000754,
+            "points": 7001
+          }
+        },
+        "speedups": {
+          "i_golden_engine_vs_golden_ltspice": {
+            "speedup": null,
+            "status": "not_measured",
+            "why": "the golden vendor netlist is outside the engine's closed envelope, so there is no golden-in-engine arm on this bench",
+            "compares": "same vendor model, two engines"
+          },
+          "ii_t4ann_engine_vs_t4ann_ltspice": {
+            "speedup": 15.408,
+            "status": "measured",
+            "compares": "same ROM, two engines -- the solver claim"
+          },
+          "iii_t4ann_engine_vs_golden_ltspice": {
+            "speedup": 17.461,
+            "status": "measured",
+            "compares": "different device models and different engines; a bench-level number, not a solver claim"
+          }
+        },
+        "elapsed_s": 0.0
+      },
+      "cpm2-1200": {
+        "source": "reports/comparison/cpm2-1200/solver_validation_t4ann.json",
+        "arms": {
+          "golden": {
+            "wall_s": 1.2500862000015331,
+            "points": 7154
+          },
+          "t4ann_ltspice": {
+            "wall_s": 1.181042600001092,
+            "points": 7127
+          },
+          "t4ann_engine": {
+            "wall_s": 0.06462059999466874,
+            "points": 7001
+          }
+        },
+        "speedups": {
+          "i_golden_engine_vs_golden_ltspice": {
+            "speedup": null,
+            "status": "not_measured",
+            "why": "the golden vendor netlist is outside the engine's closed envelope, so there is no golden-in-engine arm on this bench",
+            "compares": "same vendor model, two engines"
+          },
+          "ii_t4ann_engine_vs_t4ann_ltspice": {
+            "speedup": 18.277,
+            "status": "measured",
+            "compares": "same ROM, two engines -- the solver claim"
+          },
+          "iii_t4ann_engine_vs_golden_ltspice": {
+            "speedup": 19.345,
+            "status": "measured",
+            "compares": "different device models and different engines; a bench-level number, not a solver claim"
+          }
+        },
+        "elapsed_s": 0.0
+      },
+      "irfs7730pbf": {
+        "source": "reports/comparison/irfs7730pbf/solver_validation_t4ann.json",
+        "arms": {
+          "golden": {
+            "wall_s": 1.2792541999988316,
+            "points": 7114
+          },
+          "t4ann_ltspice": {
+            "wall_s": 1.220136600000842,
+            "points": 7080
+          },
+          "t4ann_engine": {
+            "wall_s": 0.056793800002196804,
+            "points": 7001
+          }
+        },
+        "speedups": {
+          "i_golden_engine_vs_golden_ltspice": {
+            "speedup": null,
+            "status": "not_measured",
+            "why": "the golden vendor netlist is outside the engine's closed envelope, so there is no golden-in-engine arm on this bench",
+            "compares": "same vendor model, two engines"
+          },
+          "ii_t4ann_engine_vs_t4ann_ltspice": {
+            "speedup": 21.484,
+            "status": "measured",
+            "compares": "same ROM, two engines -- the solver claim"
+          },
+          "iii_t4ann_engine_vs_golden_ltspice": {
+            "speedup": 22.525,
+            "status": "measured",
+            "compares": "different device models and different engines; a bench-level number, not a solver claim"
+          }
+        },
+        "elapsed_s": 0.0
+      }
+    }
+  }
+}
