@@ -1,292 +1,175 @@
 # AGENTS.md — PieceSpice
 
-Behavioral reduced-order modelling for power semiconductors: vendor SPICE
-`.lib` in, Tier-2 CPWL subcircuit out. The vendor model is simulated under
-LTspice (via `spicelib`) to extract seven datasheet curves; those curves are
-integrated into charge/fit tables and emitted as a small standard-SPICE
-subcircuit by `models/netlist_builder.py`.
+Guidance for coding agents working in this repository.
+
+**Humans:** [README.md](README.md) · **Results and their records:** [RESULTS.md](RESULTS.md) ·
+**How every number is defined:** [docs/measurement_contract.md](docs/measurement_contract.md) ·
+**Tiers:** [docs/model-tiers.md](docs/model-tiers.md) · **Engine:**
+[docs/custom-solver.md](docs/custom-solver.md) · **Tests:** [docs/testing.md](docs/testing.md)
+
+Do not duplicate a number here that a document already owns. If you need a
+figure, read it from its record — this file says *how to work*, not *what the
+result was*.
+
+## What this is
+
+Behavioural reduced-order modelling for power semiconductors: a vendor SPICE
+`.lib` goes in, a small standard-SPICE subcircuit comes out. The vendor model is
+simulated under LTspice to extract seven datasheet curves, those curves are
+integrated into charge/fit tables, and the tables are emitted by
+`models/netlist_builder.py` (Tier-2) or `models/tpwl_netlist_builder.py`
+(Tier-3). `engine/` is a separate custom solver that consumes those tables.
+
+## Setup
+
+```bash
+uv sync                    # only `uv add` for new packages — never pip
+uv run python -m cli.main doctor     # checks LTspice 26 and the Python env
+```
+
+LTspice 26 is a system dependency on Windows. Without it, use the offline test
+subset (below); everything that needs a live run is gated on `PIECESPICE_LIVE`.
 
 ## Commands
 
-All Python runs through `uv`; LTspice 26 is a system dependency (Windows).
-
 ```bash
-uv sync
+# Tests
+PIECESPICE_LIVE=0 uv run pytest -q          # offline subset — use this while iterating
+uv run pytest                                # full live suite (~25 min, needs LTspice)
+uv run pytest tests/test_pwlf_fit.py -v      # one module
 
-# Full suite: 1044 passed, 0 skipped, 2 warnings (1475.73 s full-live, dev @ 076a61d).
-# Local LTspice-free CI (`PIECESPICE_LIVE=0`): 819 passed, 10 skipped, 1 deselected, 1 warning (stale, pre-solver).
-# GitHub CI (run 45327158278, f932d7d): 812 passed, 24 skipped, 1 deselected, 1 warning (stale).
-uv run pytest
-PIECESPICE_LIVE=0 uv run pytest -q \
-  --deselect tests/test_netlist_builder.py::test_tier2_simulates_and_matches
-
-# One module
-uv run pytest tests/test_pwlf_fit.py -v
-
-# CI lint gate (must stay clean)
+# Lint gate — CI fails on this
 uv run ruff check --select E9,F63,F7,F82 .
 
-# Seven curves for a vendor declared in config/inputs/<vendor>.yaml
+# Extraction and fitting
 uv run python -c "from pipeline.curves import run_all_curves; run_all_curves('csd16412q5a')"
-
-# Synthesize reports/models/<device>_PIECESPICE_T2.lib
 uv run python -c "from pipeline.fitting import fit_pwl_model; fit_pwl_model('csd16412q5a')"
 
-# CLI (no console script is installed — run the module)
-uv run python -m cli.main                 # interactive workbench
-uv run python -m cli.main models|doctor   # catalog / environment
+# Models, records, figures
 uv run python -m cli.main parse|sweep|curves|fit|validate|compare ...
-# fit/validate take --tier {2,3}; Tier-3 adds --variant {v1,simplis,urom} (v1 default)
-# UROM (--tier 3 --variant urom) also takes --basis {tier2,ann}; tier2 (default) is
-#   canonical C0 -> unified_validation.json / <vendor>_PIECSPICE_UROM.lib; ann writes
-#   the keyed ANN candidate -> unified_ann_trap-default.json / ..._UROM_ann_trap-default.lib
+uv run python scripts/run_solver_validation.py --basis t4ann     # G7 three-arm record
+uv run python scripts/run_rom_figures.py                          # figures/rom/<lib stem>/
+uv run python scripts/run_all_figures.py                          # extraction + solver benches
+uv run python scripts/run_speedup_benches.py                     # speedup_benches.json
+uv run python scripts/verify_benches.py                          # converter bench check
 ```
 
-Current baseline (2026-11-27, `dev` @ `076a61d`): full live suite **1044
-passed, 0 skipped, 2 warnings** in **1475.73 s**. That supersedes the
-2026-11-24 `f932d7d` run of 837 and the earlier 713-pass CI result, both of
-which are historical. The two warnings are a legend warning in
-`metrics/compare.py` on an empty plot and an offline-guard notice from
-`pipeline/unified_rom.py`; neither is a failure.
+`fit`/`validate` take `--tier {2,3}`; Tier-3 adds `--variant {v1,simplis,urom}`.
+No console script is installed — always run the module (`python -m cli.main`).
 
-The LTspice-free local CI figure (**819 passed, 10 skipped, 1 deselected, 1
-warning**) and the GitHub CI figure (run 45327158278, 812 passed, 24 skipped, 1
-deselected, 1 warning) were both measured **before** the solver work and are
-stale; re-measure them rather than quoting them as HEAD. The custom solver
-package is verified separately: `uv run pytest tests/test_engine_*.py -q`
-reports **139 passed / 2 skipped** under `PIECESPICE_LIVE=0` (the two skips are
-live LTspice cross-checks).
+## Testing rules
 
-## Invariants — do not break these
-
-- `SpiceModels/**` is **read-only** vendor input. Never edit it.
-- Final generated libs under `reports/models/` are expected and tracked: the T2, T3,
-  T3_simplis and T4 stems plus UROM canonical (`..._PIECSPICE_UROM.lib`) and the keyed
-  ANN candidate (`..._PIECSPICE_UROM_ann_trap-default.lib`) are un-ignored in `.gitignore`.
-  `SpiceModels/**` (read-only vendor input) and experimental candidate libs
-  (`*_tables_charge`, `*_hybrid_*`, `*_tier2_charge`) stay ignored.
-- Pin order comes from the `.subckt` header, resolved by
-  `parser.netlist.resolve_pin_connections` using the YAML `pin_order_semantic`
-  map. Never by position: EPC2216 is gate-first (`gatein drainin sourcein`)
-  and CPM2-1200 has a 4th `Tj` port driven in volts = °C.
-- `simulation.engine.SpiceEngine` consumes netlist **text** and returns
-  `SimResult{traces}`; it never builds or parses circuits. The custom solver
-  (`engine/`) is a **separate engine under its own contract**: it parses only
-  the closed envelope declared in `engine/envelope.py`, never evaluates a SPICE
-  expression, returns a result that duck-types `SimResult`, and never imports
-  `simulation`.
-- The custom solver **fails closed**. A construct outside `engine/envelope.py`
-  raises `UnsupportedConstruct` (route to the external SPICE engine) or
-  `NotYetImplemented` (stop). Never approximate an element, and never ignore a
-  dot-card that changes the solution (`.ic`, `.nodeset`, `.param`, `uic`).
-- LTspice 26 batch mode silently ignores `.include`/`.lib`;
-  `simulation/engine.py::_inline_includes` inlines them before writing the
-  netlist. Do not remove it.
-- Emitted models must stay ASCII (`.write_text(..., encoding="ascii")`).
-- Device current on the DPT is **`I(Lload)-I(Dclamp)`** on both golden and ROM
-  arms (`current_definition` in the records). Do not reintroduce the old
-  inductor-current-only metric: it hid clamp current, and the retired Id bars
-  (0.60 / 0.048 / 0.049 / 0.261 %) are not comparable to the current 5 % bar.
-- DPT **switching energy integrates the signed `I(Lload)-I(Dclamp)`**;
-  `abs()` is only for G3/timing/peak comparisons. The absolute current
-  rectifies zero-mean post-turn-off ringing into apparent loss (TI golden
-  e_off 0.953449 -> 0.369993 uJ; CPM2 1.652084 -> 1.420047 uJ). Never compare
-  signed energy against an unlabeled/abs bar: the records carry
-  `energy_current_definition`, and a mismatch is `definition_mismatch`, not a
-  numeric error.
-- UROM **G4 timing/energy is scored against the independent golden DPT**
-  (`tier3_validation.json#dpt_comparison.<metric>.golden`). The old Tier-2
-  self-comparison survives only as `G4_tier2_regression`, labelled
-  `diagnostic only; never scored`; it must never feed the verdict.
-- UROM **G5 speed requires a measured effect plus a confidence interval**
-  (declared `min_solver_speedup`, 95 % CI, bootstrap resamples) on the scoped
-  20-pulse bench. A near-unity or slower row is `reject`, not an accept.
-- Acceptance numbers live in **`config/acceptance.yaml`** only (`schema
-  piecespice.acceptance/1.0`, values labelled `recorded_baseline` or
-  `project_decision`). Edit the YAML, not code, to change a bar; a malformed
-  file must fail closed.
-- Canonical UROM records carry an **`artifact_manifest`** with input and
-  emitted-lib SHA-256 hashes plus `artifact_manifest_verified`; keep
-  `emitted_lib_sha256` matching the on-disk `.lib`. Static "worst endpoint" is
-  measured at the configured `Vds_sweep_max`.
-- ANN charge is **emitted from the fitted net** (`c1` monotone/zero-anchored
-  tables; G6 must pass). The gm/gds monotone term is a soft penalty with
-  `hard_guarantee=false`, so it does not prove non-negative derivatives.
-  Hold-out fields report `not_measured` unless a hold-out is actually
-  reserved; never fill them by imputation.
-- Tier-3 **V2 physical elements** (RG/RD/RS, gate charge, body diode), the
-  measured 2-D Qoss surface (optional temperature slice) and compact Vds-axis
-  emission are **opt-in**. The shipped `v1` record keeps `compact=false`,
-  `source=default` and all `physical_elements` false. Multi-trajectory/CV is
-  implemented through `config['tier3']['training_conditions']`; with none
-  configured the record is `not_measured`, not a silent pass.
-- Tier-4's loss LUT is comment-only metadata. The emitted switch has no loss
-  element; efficiency needs an explicit converter output power
-  (`output_power_required`), and thermal injection needs an explicit
-  `config.thermal` block (`not_configured` means N/A, never ambient default).
-- `T4_ANN` (`run_vendor_ann` -> `*_PIECESPICE_T4_ann.lib`, `tier4_validation_ann.json`)
-  and `UROM ANN` (`--basis ann`) use the `positive_conductance` `C-inf` ANN
-  channel (trainable `alpha`/`vth_eff`, per-curve peak normalization,
-  `r_source_ohm=None`, `hard_guarantee=true` for `gds > 0`; G0/G1/G2/G3/G6
-  pass 4/4) with opt-in `package_inductance: true/false` (default `false`,
-  `Rpar=20` damping when enabled), and report both raw `solver_speedup` and
-  `net_solver_speedup` above the measured `LTSPICE_INTERNAL_FLOOR_S = 0.075` s
-  floor (`n=20` and `n=200`). Tier-2, Tier-3 `v1`, and Tier-3 `simplis` are locked.
-- The buck bench (`simulation/testbenches/buck_converter.py`, `config/converter.yaml`)
-  measures completed arms only: EPC2216 golden vs Tier-2 Vout 5.3077 / 5.3053 V,
-  efficiency 97.55 / 96.91 %, I_L 1.0761 / 1.0815 A, I_C 0.0146 / 0.0204 A;
-  Tier-4 measures 99.87 % there when it completes. Tier-3 `v1` timed out at the
-  180 s guard: never claim every tier ran on this bench. Recorded Tier-4 DPT
-  efficiency stays N/A (`output_power_required`); no portable speedup claim.
-- Charge/capacitance elements use **delta** slopes in the chained soft-abs
-  ramps. Absolute slopes accumulate and diverged 21× in an audit.
-- Never fabricate output. `reporting/html_report.py` renders only the metrics
-  it is given. Notebook 04 is an executed buck-benchmark notebook reporting
-  measured golden-vs-tier Vout / I_L / I_C with explicit N/A guards;
-  notebooks 03/05 render measured golden-vs-Tier-2-vs-Tier-3 data only
-  (all four device-current Tier-3 DPT crossings exist; never impute).
-- Plots: legend `loc="center left", bbox_to_anchor=(1.02, 0.5)`, 300 dpi,
-  engineering unit formatters.
-- Every change gets a newest-first entry in `docs/development-log.md` (IST).
-- Plot outputs go to `figures/<model>/` only; do not create per-run image folders under `reports/`.
-- Plot helpers live in `common/plotting.py`; notebooks only call them with arrays and metadata.
+- **A test that needs LTspice must be gated on `PIECESPICE_LIVE`.** CI runs
+  without a key and without LTspice; an ungated live test turns the suite red for
+  everyone.
+- Fix the failing check, then re-run the subset you touched plus the lint gate.
+- Add or update a test for the behaviour you changed, even unasked.
+- Never invent a value to make a test pass — see the honesty rule below.
 
 ## Layout
 
 | Path | Role |
 |---|---|
-| `config/converter.yaml` | Buck bench operating point and model selection (source of truth) |
-| `simulation/testbenches/buck_converter.py` | Measured buck-bench arms: Vout, I_L, I_C, efficiency; N/A guard on incomplete runs |
-| `notebooks/04_buck_converter_benchmark.ipynb` | Executed 13-cell buck benchmark with 1x3 golden-vs-tier plot |
-| `figures/converter/<vendor>_<tier>_buck*.png` | Fixed-path buck waveform and golden-vs-tier comparison plots (1x3) |
-| `config/inputs/<vendor>.yaml` | Simulation conditions (source of truth) |
-| `config/acceptance.yaml` | Numeric acceptance policy: static/dpt/timing/charge/speed, each value labelled recorded_baseline or project_decision |
-| `reports/comparison/<vendor>/unified_validation.json` | Canonical UROM G0-G6 record: G4 independent golden, G4_tier2_regression diagnostic, artifact manifest |
-| `reports/comparison/<vendor>/unified_ann_trap-default.json` | Keyed non-default ANN basis record; monotone fitted charge, hold-out fields, rejected 4/4 |
-| `config/outputs/<vendor>/curve*.yaml` | Extracted curves + scalars |
-| `pipeline/curves.py` | `run_all_curves(vendor)` → all seven curves |
-| `pipeline/fitting.py` | `fit_pwl_model`, `compare_tier2_vs_golden[_full]` (Tier-2) |
-| `pipeline/tier3.py` | `run_vendor(vendor, variant)` → Tier-3 build + validation |
-| `pipeline/registry.py` | Tier/variant registry backing the CLI `--tier/--variant` |
-| `approximation/` | pwlf fit, RDP, charge integration, smoothing kernels |
-| `approximation/tpwl_deim.py` | Tier-3 TPWL terminal model + DEIM anchors, paper weights |
-| `approximation/static_curves.py` | Curve-1 family loader for Tier-3 channel fitting |
-| `models/netlist_builder.py` | Tier-2 emitter (`G_CH`, `C_QOSS`, `C_ISS`, `C_RSS`, `D_BODY`) |
-| `models/tpwl_netlist_builder.py` | Tier-3 emitter (flat `table()` channel + Qoss) |
-| `simulation/engine.py` | LTspice subprocess + `RawRead` + log diagnostics |
-| `engine/envelope.py` | Custom solver's closed element/analysis set and its two failure modes |
-| `engine/ir/` | Circuit IR, restricted deck reader, structural MNA stamps |
-| `engine/solver/` | Companion models, PWL devices, MNA transient kernel (dense LU, BE/TR) |
-| `engine/solver/device.py` | PWL table, diode (tabulated Shockley), switch, charge capacitor |
-| `engine/solver/channel.py` | ROM channel as a triangulated `Id(Vgs,Vds)` plane table |
-| `engine/solver/fast.py` | Compiled step kernel: flat plan, cached region coefficients, dense LU |
-| `engine/solver/fastloop.py` | Whole transient loop inside one numba call (LTE step control) |
-| `engine/rom/` | Solver-face ROM: `PWLModelSpec` -> tables, versioned + hash-checked artifact, DPT bench |
-| `engine/fallback.py` | Stage-8 capability routing and fail-closed external fallback |
-| `pipeline/solver_policy.py` | The `solver:` acceptance section: bars and their source labels |
-| `pipeline/solver_gate.py` | G7: the solver scored against the same ROM in LTspice |
-| `engine/harness/comparison.py` | Stage-6 three-arm measurement: golden / emitted ROM in LTspice / solver on the same bench |
-| `scripts/run_solver_validation.py` | Reproducible stage-6 run per vendor |
-| `reports/comparison/<vendor>/solver_validation.json` | Three-arm record: model error B−A, solver error C−B, total C−A, speed |
-| `simulation/netlist_text.py` | Netlist text builder shared by all benches |
-| `simulation/testbenches/double_pulse.py` | Clamped-inductive DPT bench (+ measured wall time) |
-| `simulation/testbenches/dpt_trajectory.py` | Tier-3 DPT golden capture (`.save V(xdut:*)`) |
-| `simulation/testbenches/speedup_bench.py` | Golden-vs-ROM runtime: solver time vs process overhead |
-| `metrics/` | static error, IEC switching times, loss, compare, fitness |
-| `figures/<vendor>/*.png` | Extraction/analysis plots (notebooks 01/02) |
-| `figures/<vendor>/tier2/dpt_*.png` | Notebook 03 golden-vs-Tier-2 DPT waveforms |
-| `figures/<vendor>/tier3/dpt_*.png` | Notebook 03 golden-vs-Tier-3 DPT waveforms |
-| `common/plotting.py` | Generic plot functions (families, fit, compression, charge, knee, ties, waveform comparison, tiered `figure_path`) |
-| `reports/comparison/<vendor>/*.json` | Golden-vs-ROM endpoint/table/curve exports |
-| `reports/comparison/<vendor>/tier3_validation.json` | Tier-3 static/DPT/runtime record (anti-fake guard) |
-| `reports/comparison/<vendor>/tier3_validation_simplis.json` | `simplis` charge/channel candidates, C-V diagnostic, selections, 20-pulse speed |
-| `reports/comparison/<vendor>/tier4_validation.json` | Tier-4 ideal-switch record: DPT energy self-consistency, LUT, thermal/efficiency N/A, speed |
-| `reports/models/*.lib` | Emitted ASCII subcircuits: tracked final tiers + UROM canonical/keyed ANN; experimental charge libs ignored |
-| `tests/` | pytest; `tests/test_engine_ltspice.py` is the live set |
-| `reports/comparison/<vendor>/dpt_metrics.json` | Per-device DPT timing/energy/speedup |
-| `scripts/run_speedup_benchmark.py` | Reproducible forced/adaptive, short/long runtime comparison |
-| `scripts/run_tier3.py` | Thin Tier-3 runner over `pipeline.tier3.run_vendor` |
+| `config/inputs/<vendor>.yaml` | Simulation conditions — source of truth per device |
+| `config/acceptance.yaml` | Every numeric bar, labelled `recorded_baseline` / `project_decision` |
+| `config/converter*.yaml` | Buck / boost / flyback bench operating points |
+| `pipeline/` | Curve extraction, fitting, tier runners, solver gate |
+| `approximation/` | PWLF fit, RDP, charge integration, TPWL/DEIM, static curves |
+| `models/` | Tier-2 and Tier-3 emitters |
+| `simulation/` | LTspice subprocess engine and testbenches |
+| `engine/` | Custom solver: closed envelope, IR, kernels, ROM, harness |
+| `metrics/`, `common/` | Error metrics, plotting helpers |
+| `reports/comparison/<vendor>/` | One record per claim; `reports/models/*.lib` are the artifacts |
+| `figures/` | `extraction/<vendor>/`, `rom/<lib stem>/`, `solver/<lib stem>/<bench>/` |
+| `docs/` | Contracts, guides, vendor defects, encrypted working record |
+| `tests/` | `tests/test_engine_*.py` are the solver's set |
 
-## Traps
+## Invariants — do not break these
 
-**Tier-2 ROM method is closed.** Final mean full-sweep rel-RMSE: IRFS 7.07 %,
-TI 8.49 %, EPC 2.04 %, CPM2 3.43 %; worst endpoint <=4.13 %. Cap, plateau,
-knee-fit and blend variants were ablated on all four devices; no in-form
-change improved the remaining TI/IRFS deviation further. Do not re-open
-this model form without new evidence.
+**Inputs and artifacts**
 
-- The channel is C⁰ in Vgs (one segment per extracted Vgs family) with a
-  per-curve least-squares `tanh` knee in Vds, bounded only by the sweep span,
-  with transfer amplitude scaled by `1/tanh(Vmax/s)`. A fixed 25 % fitted
-  plateau is blended in only when `I_fit/I_end` is inside [0.7, 1.3] — one
-  vendor-independent rule; near-zero curves keep the forced endpoint.
-  An earlier 0.377·Vmax cap bound high-Vgs IRFS/CPM2 curves.
-- `pipeline/fitting.py` uses the raw curve rows on a uniform Vds grid;
-  `pwlf_fit`/`rdp_compress` feed notebook 02 analysis only.
-- `C_ISS`/`C_RSS` are heuristic linear scalars derived from Coss equivalents
-  (`3×c_eq_charge`, `0.15×c_eq_energy`); the `q_iss_*`/`q_rss_*` spec fields
-  are declared but never populated.
-- A DC `.op` test cannot validate the capacitors; they are open at DC.
-- Report both span-normalised and peak-normalised RMSE: a near-zero golden
-  curve has a tiny span and produces a misleading relative error.
-- `metrics/fitness.py` energy windows are ±200 **samples** around the gate
-  50 % crossing, so they depend on the sample rate.
-- Gate-cap equivalents are evaluated at `Cap_ref_Vds` or a quarter of the
-  Coss sweep span. Using `Vds_cap_min` gives Q(Vref)=0 and silently selects
-  the hardcoded 4.5 nF / 7.5 pF fallback (fixed 2026-11-18).
-- The emitted transfer PWL inserts a zero-current anchor at the extracted
-  Vth when it lies below the first driven Vgs point. Without it the
-  origin-to-first-point segment conducts far below threshold and the device
-  turns on before the gate reaches its 10 % level.
-- Switching fitness must drive the Tier-2 model at conditions recovered
-  from the golden waveform (`metrics.fitness.infer_drive_conditions`), not
-  from today's YAML. Missing level crossings are NaN (never 0), and a
-  truncated golden is reported as `evaluable=False` / N/A, not a huge error.
-- **UROM final verdict is `reject` 4/4.** The canonical C0 record rejects on
-  the independent G4 timing/energy gate for every vendor; fidelity accepts
-  only TI / EPC / CPM2 (IRFS fails G1 7.1596 % > 7.0683 % and G3 Vds/Id
-  10.0001 / 9.0085 % versus 10.0 / 5.0) and speed accepts TI / EPC / CPM2
-  (3/4, IRFS rejects). The
-  keyed ANN basis has fidelity 4/4 (G1/G2/G3/G6), G4 reject 4/4 and G5
-  accept 3/4. Do not restore an "accepted on all four" or "G0-G6 all pass"
-  claim.
-- **UROM tuning decision is closed.** The official-source (Wolfspeed)
-  fixed-topology tuning probe was measured and closed with no accepted
-  candidate; `docs/development-log.md (retired-documents register)` is the
-  tuning-decision source of truth. Do not reopen the tuning search, ship the
-  rejected tuning-on artifacts as final models, or turn a scoped diagnostic
-  into a global fidelity/speed claim.
-- **Never compare two differently-sampled waveforms.** Every misleading
-  conclusion in the solver work came from refining one arm and leaving the
-  other at the deck's `.tran` ceiling: it produced a spurious ~1 ns "timing
-  offset", a spurious "the adaptive controller is broken" verdict, and four
-  wasted interventions. Refine both, and check convergence
-  (`scripts/check_converged_pair.py`) before believing an error number.
-- **IRFS7730PBF's G7 residual is a model-level error, not an engine one.** Its
-  error does not converge under a 20x time-step refinement (2.49 -> 2.57 ->
-  2.76), so it is a difference in how that model is reconstructed as a table,
-  not in the solve; the other three converge to 0.20-1.04 %. Its signature is
-  distinctive: 13 % of the error in edges against 99-100 % for the others,
-  level crossings 9-12 ns apart. Do not fold it into an "engine accuracy" claim
-  in either direction.
-- Vendor defects are catalogued in `docs/vendor_model_defects.md` (VM-01…VM-12,
-  HOST-01/02). VM-10 (CPM2 turn-off abort) is reproduced when the 4th `Tj`
-  port is left undriven; a header-resolved `Tj` source completes the
-  20-pulse golden and `simplis` measures 1.1004×/1.0059× solver/wall;
-  Tier-4 measures 1.3618×/1.1586× (12,492 → 5,320 iterations). Keep `Tj`
-  driven in every CPM2 bench; do not cite N/A without checking the pin
-  resolution first — VM-10 is a 3-pin harness bug, not a contract exclusion.
+- `SpiceModels/**` is read-only vendor input. Never edit it.
+- Emitted models are ASCII (`.write_text(..., encoding="ascii")`).
+- Pin order comes from the `.subckt` header via
+  `parser.netlist.resolve_pin_connections` and the YAML `pin_order_semantic`
+  map — never by position. EPC2216 is gate-first; CPM2-1200 has a fourth `Tj`
+  port driven in volts = °C. A bench that leaves `tj` undriven aborts LTspice.
+- LTspice batch mode ignores `.include`/`.lib`;
+  `simulation/engine.py::_inline_includes` inlines them. Do not remove it.
+
+**Measurement**
+
+- Never fabricate a metric. Missing evidence is `not_measured` / `[N/A]` **with
+  a measured reason** — never imputation, never a substituted arm.
+- Never compare two differently-sampled waveforms. Refine both arms or neither;
+  an asymmetric refinement produces a worse number and misleads diagnosis. Assert
+  convergence with `scripts/check_converged_pair.py` before believing an error.
+- A comparison must apply the **same definition to both arms**. LTspice does not
+  save subcircuit-internal element currents, so a trace that exists in one arm
+  only cannot be the basis of a "solver error" (see `_id_definition` in
+  `common/bench_plots.py`).
+- DPT device current is `I(Lload)-I(Dclamp)` on both arms; switching energy
+  integrates the **signed** value (`abs()` only for timing/peak).
+- Acceptance numbers live in `config/acceptance.yaml` only. Change the YAML, not
+  the code; a malformed file must fail closed.
+- UROM G4 is scored against the independent golden DPT; the Tier-2
+  self-comparison survives only as `diagnostic only; never scored`.
+
+**Solver**
+
+- `simulation.engine.SpiceEngine` consumes netlist **text** and never builds or
+  parses circuits. `engine/` is a separate package under its own contract: it
+  parses only `engine/envelope.py`, never evaluates a SPICE expression, and never
+  imports `simulation`.
+- The solver **fails closed**: `UnsupportedConstruct` routes to the external
+  engine, `NotYetImplemented` stops. Never approximate an element, and never
+  ignore a dot-card that changes the solution.
+- The engine consumes **tables**. A library that states its channel as
+  `G ... VALUE={}` cannot be parsed — build the bench from the ROM (see
+  `engine/rom/bench.py::dpt`, `buck`, `boost`).
+- Charge/capacitance elements use **delta** slopes in chained soft-abs ramps;
+  absolute slopes accumulate and diverged 21× in an audit.
+
+## Conventions
+
+- **Every change gets a newest-first entry in `docs/development-log.md` (IST).**
+- Commit messages: `type(scope): subject`, imperative, no plan/tool markers.
+- Plots: `loc="center left", bbox_to_anchor=(1.02, 0.5)`, 300 dpi, engineering
+  unit formatters. Output goes to `figures/<library stem>/` only — never a
+  per-run folder under `reports/`.
+- Plot helpers live in `common/plotting.py` and `common/bench_plots.py`;
+  notebooks call them with arrays and metadata, they do not plot inline.
+- Folders under `figures/` are keyed on the emitted `.lib` stem, so a folder
+  cannot disagree with the artifact it holds.
+- Retired files go to `MISC/` with the reason recorded; the archive is
+  append-only.
+
+## Where the traps live
+
+A defect that is already known is documented, not rediscovered:
+[docs/vendor_model_defects.md](docs/vendor_model_defects.md) (VM-01…VM-12,
+HOST-01/02) and the "Traps" section of the development log. Read them before
+diagnosing a suspicious number; several are traps in the *harness*, not the
+model.
+
+The most expensive ones, in one line each:
+
+- A sample average over solver steps over-weights sub-picosecond switch
+  closures — converter efficiency must be time-weighted.
+- Measuring before the output network settles invents energy (a 100.8 %
+  efficiency was recorded once this way).
+- Two different quantities printed as one is the `definition_mismatch` the
+  measurement contract warns about; the bench code has committed it twice.
+- LTspice's internal floor is ~75 ms per invocation; a `n` of 20 cannot resolve
+  smaller differences.
 
 ## Encryption
 
-Three paths are git-crypt'd (`filter=git-crypt diff=git-crypt`, `-text`) and
-nothing else: `docs/custom-solver.md`, `docs/development-log.md` and
-`docs/research/**`. They hold the working record — the plan, the decision log
-and the engine design notes.
+Three paths are git-crypt'd and nothing else: `docs/custom-solver.md`,
+`docs/development-log.md`, `docs/research/**`. Everything else — this file,
+`README.md`, `RESULTS.md`, the measurement contract, the vendor defect catalogue
+— is plaintext and renders on GitHub.
 
-Everything else is **plaintext**, this file included: `README.md`, `RESULTS.md`,
-the measurement contract, the vendor defect catalogue, the tier guides and the
-testing notes all render directly on GitHub. CI runs **without** the key and
-never reads the encrypted three. Without a key those check out as binary;
-`git-crypt unlock <keyfile>` restores plaintext. The key is stored outside the
-repository — ask the maintainer.
+CI runs **without** the key and never reads the encrypted three. Without a key
+those check out as binary; `git-crypt unlock <keyfile>` restores plaintext. The
+key is stored outside the repository — ask the maintainer.
