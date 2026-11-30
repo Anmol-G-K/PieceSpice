@@ -6,12 +6,17 @@
 
 *Behavioral device ROMs. Standard SPICE output. A separate PWL solver for speed.*
 
-> **Status: `0.2.0-alpha.1` — early testing.** The modelling pipeline and the
-> solver are measured on four vendors, but interfaces may still move and parts of
-> the tooling are incomplete: the TUI covers the pipeline only (the engine is
-> driven by scripts), the solver solves transient only, and JAX batch
-> vectorisation is unmeasured. Known gaps are listed in [CHANGELOG.md](CHANGELOG.md)
-> and scoped in [docs/TODO.md](docs/TODO.md).
+> **You are on the `dev` branch — unreleased work.** This branch is the
+> integration branch: what is here is newer than the latest release and is not a
+> claim about it. The released state is `main`, currently `0.2.0-alpha.1`
+> ([release notes](https://github.com/Anmol-G-K/PieceSpice/releases/tag/v0.2.0-alpha.1)).
+>
+> **Status: early testing.** The modelling pipeline and the solver are measured
+> on four vendors, but interfaces may still move and parts of the tooling are
+> incomplete: the TUI covers the pipeline only (the engine is driven by scripts),
+> the solver solves transient only, and JAX batch vectorisation is unmeasured.
+> Known gaps are listed in [CHANGELOG.md](CHANGELOG.md) and scoped in
+> [docs/TODO.md](docs/TODO.md).
 > Versions follow [Semantic Versioning](https://semver.org/); the release rules
 > are in [CONTRIBUTING.md](CONTRIBUTING.md#versioning-and-releases).
 
@@ -19,7 +24,7 @@
 [![LTspice](https://img.shields.io/badge/LTspice-26-orange)](https://www.analog.com/en/resources/design-tools-and-calculators/ltspice-simulator.html)
 [![Offline tests](https://img.shields.io/badge/offline%20tests-1028%20passed-brightgreen?logo=pytest&logoColor=white)](docs/testing.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Release: alpha](https://img.shields.io/badge/release-v0.2.0--alpha.1-orange)](https://github.com/Anmol-G-K/PieceSpice/releases/tag/v0.2.0-alpha.1)
+[![Branch: dev](https://img.shields.io/badge/branch-dev-blue?logo=git&logoColor=white)](https://github.com/Anmol-G-K/PieceSpice/tree/dev)
 [![uv](https://img.shields.io/badge/managed%20with-uv-dead00?logo=uv&logoColor=white)](https://docs.astral.sh/uv/)
 
 [![Infineon](https://img.shields.io/badge/supported-Infineon%20%2F%20IR-0A8276?labelColor=1a1a1a)](docs/project-structure.md#validated-devices) [![TI](https://img.shields.io/badge/supported-Texas%20Instruments-CC0000?labelColor=1a1a1a)](docs/project-structure.md#validated-devices) [![EPC](https://img.shields.io/badge/supported-EPC%20GaN-006FBA?labelColor=1a1a1a)](docs/project-structure.md#validated-devices) [![Wolfspeed](https://img.shields.io/badge/supported-Wolfspeed%20SiC-58238C?labelColor=1a1a1a)](docs/project-structure.md#validated-devices)
