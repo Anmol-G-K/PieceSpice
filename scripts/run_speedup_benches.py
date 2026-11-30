@@ -59,6 +59,71 @@ def _ratio(num: float | None, den: float | None) -> dict:
     return {"speedup": round(num / den, 3), "status": "measured"}
 
 
+def _engine_rom_arm(vendor: str, bench: str) -> dict:
+    """The engine arm for a converter bench, built from the ROM's tables.
+
+    The deck-text route cannot measure this arm: the emitted ANN library states
+    its channel as a ``G ... VALUE={}`` expression, which the engine refuses by
+    contract. ``engine.rom.bench`` builds the same topology from the ROM, which
+    is how the DPT bench has always worked.
+    """
+    import time as _time
+
+    import yaml as _yaml
+
+    from engine.rom import solver_rom
+    from engine.rom.bench import (BoostConditions, BuckConditions, boost,
+                                  buck)
+    from engine.solver.transient import solve_transient
+
+    rom = solver_rom(vendor, basis="t4ann")
+
+    def pick(cond: dict, *names, default):
+        for name in names:
+            if cond.get(name) is not None:
+                return float(cond[name])
+        return default
+
+    if bench == "buck":
+        cfg = _yaml.safe_load((ROOT / "config" / "converter.yaml")
+                              .read_text(encoding="utf-8"))
+        cond = cfg["conditions"]
+        conditions = BuckConditions(
+            vbus=pick(cond, "vbus_v", "vbus", default=12.0),
+            vgs_on=pick(cond, "vgs_on_v", "vgs_on", default=5.0),
+            duty=pick(cond, "duty", default=0.45),
+            f_sw=pick(cond, "f_sw_hz", "f_sw", default=200e3),
+            l_h=pick(cond, "l_h", default=10e-6),
+            c_out_f=pick(cond, "c_out_f", default=22e-6),
+            r_load=pick(cond, "r_load_ohm", "r_load", default=5.0),
+            edge_time=pick(cond, "edge_time_s", "edge_time", default=20e-9),
+            cycles=int(pick(cond, "cycles", default=20)),
+        )
+        circuit = buck(rom, conditions)
+    else:
+        cfg = _yaml.safe_load((ROOT / "config" / "converter_boost.yaml")
+                              .read_text(encoding="utf-8"))
+        cond = cfg["conditions"]
+        conditions = BoostConditions(
+            vbus=pick(cond, "vbus_v", "vin_v", "vbus", default=12.0),
+            vgs_on=pick(cond, "vgs_on_v", "vgs_on", default=5.0),
+            duty=pick(cond, "duty", "d", default=0.52),
+            f_sw=pick(cond, "f_sw_hz", "f_sw", default=200e3),
+            l_h=pick(cond, "l_h", "l_in_h", default=22e-6),
+            c_out_f=pick(cond, "c_out_f", default=22e-6),
+            r_load=pick(cond, "r_load_ohm", "r_load", default=12.0),
+            edge_time=pick(cond, "edge_time_s", "edge_time", default=20e-9),
+            cycles=int(pick(cond, "cycles", default=20)),
+        )
+        circuit = boost(rom, conditions)
+
+    started = _time.perf_counter()
+    result = solve_transient(circuit, engine="compiled")
+    wall = _time.perf_counter() - started
+    return {"wall_s": round(wall, 4), "points": int(len(result.get("time"))),
+            "steps": result.steps, "vout_v": round(float(result.voltage("vout")[-1]), 4)}
+
+
 def _arm_runner():
     from common.bench_plots import run_engine, run_golden
     return run_golden, run_engine
@@ -117,8 +182,14 @@ def measure_bench(vendor: str, bench: str, golden_lib: Path, ann_lib: Path) -> d
         except Exception as exc:                          # noqa: BLE001
             entries["ltspice"] = {"wall_s": None, "status": "failed",
                                   "why": f"{type(exc).__name__}: {str(exc)[:120]}"}
-        # Engine arm -- the same deck text, through the custom solver.
+        # Engine arm. For the ROM the table route is the only one that can
+        # work; for the golden vendor netlist, parsing the deck is attempted so
+        # the refusal is recorded from an actual run rather than assumed.
         try:
+            if label == "t4ann":
+                entries["engine"] = _engine_rom_arm(vendor, bench)
+                rows[label] = entries
+                continue
             started = time.perf_counter()
             arm = run_engine(text, end_time=end_time, max_step=max_step)
             entries["engine"] = {
@@ -228,6 +299,13 @@ def main() -> None:
                           "moves the number"),
             "caveat": ("the LTspice arm carries process start-up; the engine "
                        "arm does not, which flatters the engine on short runs"),
+            "circuit_parity": ("buck and boost: the LTspice arm runs the "
+                               "emitted deck (inductor DCR, output ESR, "
+                               "configured diode model); the engine arm builds "
+                               "the same topology from the ROM but without DCR "
+                               "or ESR, so it is a lighter circuit. The ratio "
+                               "is a bench-level figure, not a like-for-like "
+                               "solver claim."),
         },
         "benches": {},
     }

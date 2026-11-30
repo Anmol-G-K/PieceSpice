@@ -1,13 +1,14 @@
 {
   "schema": "piecespice.speedup_benches/1.0",
-  "measured_at": "2026-11-30T12:45:48+00:00",
+  "measured_at": "2026-11-30T15:53:49+00:00",
   "host": {
     "platform": "win32"
   },
   "definition": {
     "speedup": "wall time of the left arm / wall time of the right arm",
     "wall_time": "process wall clock for the whole run, one execution; no repetition and no median, so a single slow run moves the number",
-    "caveat": "the LTspice arm carries process start-up; the engine arm does not, which flatters the engine on short runs"
+    "caveat": "the LTspice arm carries process start-up; the engine arm does not, which flatters the engine on short runs",
+    "circuit_parity": "buck and boost: the LTspice arm runs the emitted deck (inductor DCR, output ESR, configured diode model); the engine arm builds the same topology from the ROM but without DCR or ESR, so it is a lighter circuit. The ratio is a bench-level figure, not a like-for-like solver claim."
   },
   "benches": {
     "buck": {
@@ -15,7 +16,7 @@
         "arms": {
           "golden": {
             "ltspice": {
-              "wall_s": 28.5696,
+              "wall_s": 26.9418,
               "points": 155329
             },
             "engine": {
@@ -26,13 +27,14 @@
           },
           "t4ann": {
             "ltspice": {
-              "wall_s": 18.9067,
+              "wall_s": 18.349,
               "points": 103060
             },
             "engine": {
-              "wall_s": null,
-              "status": "refused",
-              "why": "NotYetImplemented: 'G:VALUE' is declared in the solver envelope but is not implemented yet; do not approximate it"
+              "wall_s": 1.9463,
+              "points": 7830,
+              "steps": 7829,
+              "vout_v": 6.2693
             }
           }
         },
@@ -44,26 +46,24 @@
             "compares": "same vendor model, two engines"
           },
           "ii_t4ann_engine_vs_t4ann_ltspice": {
-            "speedup": null,
-            "status": "not_measured",
-            "why": "one arm has no measured wall time",
+            "speedup": 9.428,
+            "status": "measured",
             "compares": "same ROM, two engines -- the solver claim"
           },
           "iii_t4ann_engine_vs_golden_ltspice": {
-            "speedup": null,
-            "status": "not_measured",
-            "why": "one arm has no measured wall time",
+            "speedup": 13.843,
+            "status": "measured",
             "compares": "different device models and different engines; a bench-level number, not a solver claim",
             "note": "the models are not interchangeable: the golden arm is the vendor netlist, the engine arm is the T4_ann ROM"
           }
         },
-        "elapsed_s": 50.8
+        "elapsed_s": 124.4
       },
       "csd16412q5a": {
         "arms": {
           "golden": {
             "ltspice": {
-              "wall_s": 203.7646,
+              "wall_s": 207.6956,
               "points": 1082064
             },
             "engine": {
@@ -74,13 +74,14 @@
           },
           "t4ann": {
             "ltspice": {
-              "wall_s": 18.532,
+              "wall_s": 18.7907,
               "points": 102658
             },
             "engine": {
-              "wall_s": null,
-              "status": "refused",
-              "why": "NotYetImplemented: 'G:VALUE' is declared in the solver envelope but is not implemented yet; do not approximate it"
+              "wall_s": 0.1865,
+              "points": 9821,
+              "steps": 9820,
+              "vout_v": 9.0938
             }
           }
         },
@@ -92,26 +93,24 @@
             "compares": "same vendor model, two engines"
           },
           "ii_t4ann_engine_vs_t4ann_ltspice": {
-            "speedup": null,
-            "status": "not_measured",
-            "why": "one arm has no measured wall time",
+            "speedup": 100.754,
+            "status": "measured",
             "compares": "same ROM, two engines -- the solver claim"
           },
           "iii_t4ann_engine_vs_golden_ltspice": {
-            "speedup": null,
-            "status": "not_measured",
-            "why": "one arm has no measured wall time",
+            "speedup": 1113.649,
+            "status": "measured",
             "compares": "different device models and different engines; a bench-level number, not a solver claim",
             "note": "the models are not interchangeable: the golden arm is the vendor netlist, the engine arm is the T4_ann ROM"
           }
         },
-        "elapsed_s": 222.6
+        "elapsed_s": 305.2
       },
       "cpm2-1200": {
         "arms": {
           "golden": {
             "ltspice": {
-              "wall_s": 21.4194,
+              "wall_s": 21.4525,
               "points": 101208
             },
             "engine": {
@@ -122,13 +121,14 @@
           },
           "t4ann": {
             "ltspice": {
-              "wall_s": 14.4679,
+              "wall_s": 14.2238,
               "points": 75728
             },
             "engine": {
-              "wall_s": null,
-              "status": "refused",
-              "why": "NotYetImplemented: 'G:VALUE' is declared in the solver envelope but is not implemented yet; do not approximate it"
+              "wall_s": 0.1197,
+              "points": 8000,
+              "steps": 7999,
+              "vout_v": 7.664
             }
           }
         },
@@ -140,26 +140,24 @@
             "compares": "same vendor model, two engines"
           },
           "ii_t4ann_engine_vs_t4ann_ltspice": {
-            "speedup": null,
-            "status": "not_measured",
-            "why": "one arm has no measured wall time",
+            "speedup": 118.829,
+            "status": "measured",
             "compares": "same ROM, two engines -- the solver claim"
           },
           "iii_t4ann_engine_vs_golden_ltspice": {
-            "speedup": null,
-            "status": "not_measured",
-            "why": "one arm has no measured wall time",
+            "speedup": 179.219,
+            "status": "measured",
             "compares": "different device models and different engines; a bench-level number, not a solver claim",
             "note": "the models are not interchangeable: the golden arm is the vendor netlist, the engine arm is the T4_ann ROM"
           }
         },
-        "elapsed_s": 36.0
+        "elapsed_s": 113.9
       },
       "irfs7730pbf": {
         "arms": {
           "golden": {
             "ltspice": {
-              "wall_s": 14.9282,
+              "wall_s": 14.8363,
               "points": 90325
             },
             "engine": {
@@ -170,13 +168,14 @@
           },
           "t4ann": {
             "ltspice": {
-              "wall_s": 14.9217,
+              "wall_s": 15.3938,
               "points": 79917
             },
             "engine": {
-              "wall_s": null,
-              "status": "refused",
-              "why": "NotYetImplemented: 'G:VALUE' is declared in the solver envelope but is not implemented yet; do not approximate it"
+              "wall_s": 0.1564,
+              "points": 12029,
+              "steps": 12028,
+              "vout_v": 8.55
             }
           }
         },
@@ -188,20 +187,18 @@
             "compares": "same vendor model, two engines"
           },
           "ii_t4ann_engine_vs_t4ann_ltspice": {
-            "speedup": null,
-            "status": "not_measured",
-            "why": "one arm has no measured wall time",
+            "speedup": 98.426,
+            "status": "measured",
             "compares": "same ROM, two engines -- the solver claim"
           },
           "iii_t4ann_engine_vs_golden_ltspice": {
-            "speedup": null,
-            "status": "not_measured",
-            "why": "one arm has no measured wall time",
+            "speedup": 94.861,
+            "status": "measured",
             "compares": "different device models and different engines; a bench-level number, not a solver claim",
             "note": "the models are not interchangeable: the golden arm is the vendor netlist, the engine arm is the T4_ann ROM"
           }
         },
-        "elapsed_s": 30.0
+        "elapsed_s": 135.7
       }
     },
     "boost": {
@@ -209,7 +206,7 @@
         "arms": {
           "golden": {
             "ltspice": {
-              "wall_s": 6.5558,
+              "wall_s": 6.476,
               "points": 64029
             },
             "engine": {
@@ -220,13 +217,14 @@
           },
           "t4ann": {
             "ltspice": {
-              "wall_s": 5.4859,
+              "wall_s": 5.2069,
               "points": 53345
             },
             "engine": {
-              "wall_s": null,
-              "status": "refused",
-              "why": "NotYetImplemented: 'G:VALUE' is declared in the solver envelope but is not implemented yet; do not approximate it"
+              "wall_s": 0.0957,
+              "points": 6533,
+              "steps": 6532,
+              "vout_v": 29.0991
             }
           }
         },
@@ -238,28 +236,25 @@
             "compares": "same vendor model, two engines"
           },
           "ii_t4ann_engine_vs_t4ann_ltspice": {
-            "speedup": null,
-            "status": "not_measured",
-            "why": "one arm has no measured wall time",
+            "speedup": 54.409,
+            "status": "measured",
             "compares": "same ROM, two engines -- the solver claim"
           },
           "iii_t4ann_engine_vs_golden_ltspice": {
-            "speedup": null,
-            "status": "not_measured",
-            "why": "one arm has no measured wall time",
+            "speedup": 67.67,
+            "status": "measured",
             "compares": "different device models and different engines; a bench-level number, not a solver claim",
             "note": "the models are not interchangeable: the golden arm is the vendor netlist, the engine arm is the T4_ann ROM"
           }
         },
-        "elapsed_s": 12.1
+        "elapsed_s": 75.8
       },
       "csd16412q5a": {
         "arms": {
           "golden": {
             "ltspice": {
-              "wall_s": null,
-              "status": "failed",
-              "why": "ValueError: not enough values to unpack (expected 2, got 1)"
+              "wall_s": 125.0532,
+              "points": 944945
             },
             "engine": {
               "wall_s": null,
@@ -269,13 +264,14 @@
           },
           "t4ann": {
             "ltspice": {
-              "wall_s": 6.6666,
+              "wall_s": 7.0777,
               "points": 62903
             },
             "engine": {
-              "wall_s": null,
-              "status": "refused",
-              "why": "NotYetImplemented: 'G:VALUE' is declared in the solver envelope but is not implemented yet; do not approximate it"
+              "wall_s": 0.0958,
+              "points": 6259,
+              "steps": 6258,
+              "vout_v": 29.2597
             }
           }
         },
@@ -287,20 +283,18 @@
             "compares": "same vendor model, two engines"
           },
           "ii_t4ann_engine_vs_t4ann_ltspice": {
-            "speedup": null,
-            "status": "not_measured",
-            "why": "one arm has no measured wall time",
+            "speedup": 73.88,
+            "status": "measured",
             "compares": "same ROM, two engines -- the solver claim"
           },
           "iii_t4ann_engine_vs_golden_ltspice": {
-            "speedup": null,
-            "status": "not_measured",
-            "why": "one arm has no measured wall time",
+            "speedup": 1305.357,
+            "status": "measured",
             "compares": "different device models and different engines; a bench-level number, not a solver claim",
             "note": "the models are not interchangeable: the golden arm is the vendor netlist, the engine arm is the T4_ann ROM"
           }
         },
-        "elapsed_s": 117.3
+        "elapsed_s": 206.2
       },
       "cpm2-1200": {
         "status": "failed",
@@ -310,7 +304,7 @@
         "arms": {
           "golden": {
             "ltspice": {
-              "wall_s": 6.4446,
+              "wall_s": 6.3266,
               "points": 66140
             },
             "engine": {
@@ -321,13 +315,14 @@
           },
           "t4ann": {
             "ltspice": {
-              "wall_s": 5.9869,
+              "wall_s": 5.8818,
               "points": 57003
             },
             "engine": {
-              "wall_s": null,
-              "status": "refused",
-              "why": "NotYetImplemented: 'G:VALUE' is declared in the solver envelope but is not implemented yet; do not approximate it"
+              "wall_s": 0.1253,
+              "points": 6554,
+              "steps": 6553,
+              "vout_v": 28.0886
             }
           }
         },
@@ -339,20 +334,18 @@
             "compares": "same vendor model, two engines"
           },
           "ii_t4ann_engine_vs_t4ann_ltspice": {
-            "speedup": null,
-            "status": "not_measured",
-            "why": "one arm has no measured wall time",
+            "speedup": 46.942,
+            "status": "measured",
             "compares": "same ROM, two engines -- the solver claim"
           },
           "iii_t4ann_engine_vs_golden_ltspice": {
-            "speedup": null,
-            "status": "not_measured",
-            "why": "one arm has no measured wall time",
+            "speedup": 50.492,
+            "status": "measured",
             "compares": "different device models and different engines; a bench-level number, not a solver claim",
             "note": "the models are not interchangeable: the golden arm is the vendor netlist, the engine arm is the T4_ann ROM"
           }
         },
-        "elapsed_s": 12.5
+        "elapsed_s": 119.8
       }
     },
     "dpt": {

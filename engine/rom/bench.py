@@ -160,3 +160,173 @@ def dpt(rom: SolverRom, conditions: DptConditions | None = None, *,
         directives=(directive,),
         temperature_c=cond.temperature_c,
     )
+
+
+# ---------------------------------------------------------------------------
+# Converter benches
+# ---------------------------------------------------------------------------
+#
+# The DPT bench builds its circuit from the ROM's tables, never from the
+# emitted ``.lib`` text. The converter benches are the same idea: the emitted
+# ANN library states its channel as a ``G ... VALUE={}`` expression, which the
+# engine refuses by contract, so a deck-text route cannot measure it. Here the
+# device is instantiated from the ROM exactly as ``dpt`` does, and the rest of
+# the converter is ordinary elements.
+
+
+@dataclass
+class BuckConditions:
+    """Buck operating point, mirroring ``config/converter.yaml``."""
+
+    vbus: float = 12.0
+    vgs_on: float = 5.0
+    duty: float = 0.45
+    f_sw: float = 200e3
+    l_h: float = 10e-6
+    c_out_f: float = 22e-6
+    r_load: float = 5.0
+    edge_time: float = 20e-9
+    cycles: int = 20
+    settling_cycles: int = 5
+    temperature_c: float = 25.0
+    diode_isat: float = 1e-9
+    diode_n: float = 1.0
+    diode_rs: float = 0.02
+    diode_cjo: float = 200e-12
+    max_step_fraction: float = 1.0 / 200.0
+
+
+@dataclass
+class BoostConditions:
+    """Boost operating point, mirroring ``config/converter_boost.yaml``."""
+
+    vbus: float = 12.0
+    vgs_on: float = 5.0
+    duty: float = 0.52
+    f_sw: float = 200e3
+    l_h: float = 22e-6
+    c_out_f: float = 22e-6
+    r_load: float = 12.0
+    edge_time: float = 20e-9
+    cycles: int = 20
+    settling_cycles: int = 5
+    temperature_c: float = 25.0
+    diode_isat: float = 1e-9
+    diode_n: float = 1.0
+    diode_rs: float = 0.02
+    diode_cjo: float = 200e-12
+    max_step_fraction: float = 1.0 / 200.0
+
+
+def _gate_pulse(cond, period: float) -> Waveform:
+    on = cond.duty * period
+    return Waveform.pulse_wave(v1=0.0, v2=cond.vgs_on, td=0.0,
+                               tr=cond.edge_time, tf=cond.edge_time,
+                               pw=on, period=period)
+
+
+def _converter_circuit(rom: SolverRom, cond, elements, directive, models,
+                       ref: str = "dut", *,
+                       connections: dict[str, str] | None = None) -> Circuit:
+    # A buck switch sits between vin and the switch node; a boost switch sits
+    # between the switch node and ground. Getting this mapping wrong still
+    # solves -- it just solves a different circuit, at 0 V out.
+    device = instantiate(rom, ref, {"tj": "tj",
+                                    **(connections or {"d": "sw", "g": "gate",
+                                                       "s": "0"})})
+    extra = ()
+    if any("tj" in element.nodes for element in device):
+        extra = (Element(name="Vtj", kind=ElementKind.VSOURCE,
+                         nodes=("tj", "0"),
+                         waveform=Waveform.constant(cond.temperature_c)),)
+    body = tuple(elements) + extra + device
+    nodes: list[str] = []
+    for element in body:
+        nodes.extend(element.nodes)
+    # The ROM brings its own models (the body diode names one); keep them.
+    all_models = dict(rom.to_circuit().models)
+    all_models.update(models)
+    return Circuit(
+        title=f"{type(cond).__name__} {rom.device}",
+        elements=body,
+        models=all_models,
+        node_index=NodeIndex.build(nodes),
+        directives=(directive,),
+        temperature_c=cond.temperature_c,
+    )
+
+
+def buck(rom: SolverRom, conditions: BuckConditions | None = None, *,
+         ref: str = "dut") -> Circuit:
+    """Synchronous-free buck: high-side ROM switch plus a freewheel diode."""
+    cond = conditions or BuckConditions()
+    period = 1.0 / cond.f_sw
+    elements = (
+        Element(name="Vbus", kind=ElementKind.VSOURCE, nodes=("bus", "0"),
+                waveform=Waveform.constant(cond.vbus)),
+        Element(name="Vhssense", kind=ElementKind.VSOURCE,
+                nodes=("bus", "vin"), waveform=Waveform.constant(0.0)),
+        # High-side switch: the gate is driven relative to its own source.
+        Element(name="Vgs", kind=ElementKind.VSOURCE, nodes=("gate", "sw"),
+                waveform=_gate_pulse(cond, period)),
+        Element(name="Lout", kind=ElementKind.INDUCTOR,
+                nodes=("sw", "vout"), value=cond.l_h),
+        Element(name="Cout", kind=ElementKind.CAPACITOR,
+                nodes=("vout", "0"), value=cond.c_out_f),
+        Element(name="Rload", kind=ElementKind.RESISTOR,
+                nodes=("vout", "0"), value=cond.r_load),
+    )
+    directive = AnalysisDirective(
+        kind="tran", raw=".tran (buck)", end_time=cond.cycles * period,
+        start_time=0.0, max_step=cond.max_step_fraction * period)
+    models = {"DFW": DeviceModel(
+        name="DFW", family="D",
+        params={"IS": str(cond.diode_isat), "N": str(cond.diode_n),
+                "RS": str(cond.diode_rs), "CJO": str(cond.diode_cjo)})}
+    circuit = _converter_circuit(
+        rom, cond, elements, directive, models, ref,
+        connections={"d": "vin", "g": "gate", "s": "sw"})
+    # The freewheel diode returns to the low side: 0 -> sw.
+    freewheel = Element(name="Dfw", kind=ElementKind.DIODE,
+                        nodes=("0", "sw"), model="DFW")
+    body = tuple(circuit.elements) + (freewheel,)
+    nodes = [node for element in body for node in element.nodes]
+    return Circuit(title=circuit.title, elements=body, models=circuit.models,
+                   node_index=NodeIndex.build(nodes),
+                   directives=circuit.directives,
+                   temperature_c=cond.temperature_c)
+
+
+def boost(rom: SolverRom, conditions: BoostConditions | None = None, *,
+          ref: str = "dut") -> Circuit:
+    """Boost: the ROM switch pulls the inductor node low, diode to the output."""
+    cond = conditions or BoostConditions()
+    period = 1.0 / cond.f_sw
+    elements = (
+        Element(name="Vbus", kind=ElementKind.VSOURCE, nodes=("bus", "0"),
+                waveform=Waveform.constant(cond.vbus)),
+        Element(name="Lout", kind=ElementKind.INDUCTOR,
+                nodes=("bus", "sw"), value=cond.l_h),
+        Element(name="Vgs", kind=ElementKind.VSOURCE, nodes=("gate", "0"),
+                waveform=_gate_pulse(cond, period)),
+        Element(name="Cout", kind=ElementKind.CAPACITOR,
+                nodes=("vout", "0"), value=cond.c_out_f),
+        Element(name="Rload", kind=ElementKind.RESISTOR,
+                nodes=("vout", "0"), value=cond.r_load),
+    )
+    directive = AnalysisDirective(
+        kind="tran", raw=".tran (boost)", end_time=cond.cycles * period,
+        start_time=0.0, max_step=cond.max_step_fraction * period)
+    models = {"DFW": DeviceModel(
+        name="DFW", family="D",
+        params={"IS": str(cond.diode_isat), "N": str(cond.diode_n),
+                "RS": str(cond.diode_rs), "CJO": str(cond.diode_cjo)})}
+    circuit = _converter_circuit(rom, cond, elements, directive, models, ref)
+    output = Element(name="Dout", kind=ElementKind.DIODE,
+                     nodes=("sw", "vout"), model="DFW")
+    body = tuple(circuit.elements) + (output,)
+    nodes = [node for element in body for node in element.nodes]
+    return Circuit(title=circuit.title, elements=body, models=circuit.models,
+                   node_index=NodeIndex.build(nodes),
+                   directives=circuit.directives,
+                   temperature_c=cond.temperature_c)
