@@ -99,9 +99,15 @@ def instantiate(rom: SolverRom, ref: str,
     thing on both arms.
     """
     prefix = f"{ref}."
+    # A device port beyond d/g/s (the thermal ``tj`` port) is bound to the node
+    # the bench drives. Without this the instantiation raises on the first
+    # element that touches it, which is how a whole library became unmeasurable.
     mapping = {"d": connections["d"], "g": connections["g"],
                "s": connections["s"],
+               "tj": connections.get("tj", f"{prefix}tj"),
                "di": f"{prefix}di", "gi": f"{prefix}gi", "ss": f"{prefix}ss"}
+    for node in {n for e in rom.to_circuit().elements for n in e.nodes}:
+        mapping.setdefault(node, f"{prefix}{node}")
     return tuple(
         Element(name=f"{prefix}{e.name}", kind=e.kind,
                 nodes=tuple(mapping[n] for n in e.nodes),
@@ -116,7 +122,15 @@ def dpt(rom: SolverRom, conditions: DptConditions | None = None, *,
     """The clamped-inductive double pulse with *rom* as the device under test."""
     cond = conditions or DptConditions()
     rom_circuit = rom.to_circuit()
-    device = instantiate(rom, ref, {"d": "drain", "g": "gate", "s": "0"})
+    device = instantiate(rom, ref, {"d": "drain", "g": "gate", "s": "0",
+                                    "tj": "tj"})
+    thermal = ()
+    if any("tj" in element.nodes for element in device):
+        # The port is in volts = degC, matching the vendor testbench convention.
+        thermal = (
+            Element(name="Vtj", kind=ElementKind.VSOURCE, nodes=("tj", "0"),
+                    waveform=Waveform.constant(cond.temperature_c)),
+        )
     elements = (
         Element(name="Vbus", kind=ElementKind.VSOURCE, nodes=("vbus", "0"),
                 waveform=Waveform.constant(cond.vbus)),
@@ -126,7 +140,7 @@ def dpt(rom: SolverRom, conditions: DptConditions | None = None, *,
                 nodes=("drain", "vbus"), model="DCLAMP"),
         Element(name="Vgs", kind=ElementKind.VSOURCE, nodes=("gate", "0"),
                 waveform=cond.gate_waveform()),
-    ) + device
+    ) + thermal + device
     nodes: list[str] = []
     for element in elements:
         nodes.extend(element.nodes)

@@ -139,12 +139,17 @@ def _rom_subcircuit(lib: Path) -> tuple[str, list[str]]:
     match = re.search(r"^\.subckt\s+(\S+)\s+(.+)$", text, re.IGNORECASE | re.MULTILINE)
     if match is None:
         raise ValueError(f"{lib}: no .subckt header")
-    roles = {"d": "drain", "g": "gate", "s": "source"}
     pins = [p.lower() for p in match.group(2).split()]
     try:
-        return match.group(1), [roles[p] for p in pins]
+        return match.group(1), [_DEFAULT_ROLE[p] for p in pins]
     except KeyError as exc:
         raise ValueError(f"{lib}: unexpected pin {exc}") from None
+
+    # A fourth ``tj`` port is a real port, not an error: the CPM2-1200 Tier-3
+    # library declares it and leaving it unbound makes LTspice abort. The
+    # golden arm has always driven it (``_pin_roles`` maps it through
+    # ``_DEFAULT_ROLE``); the ROM arm now resolves it the same way instead of
+    # rejecting the library outright.
 
 
 def _conditions(cfg: dict) -> dict:

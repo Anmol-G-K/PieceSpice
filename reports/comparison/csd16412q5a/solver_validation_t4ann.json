@@ -15,11 +15,11 @@
         "td_on_ns": 7.388513716454634,
         "tf_ns": 1.6618198938018818,
         "tr_ns": 1.095746039040917,
-        "wall_clock_s": 1.2769955999974627
+        "wall_clock_s": 1.3648573999962537
       },
       "points": 10189,
       "steps": null,
-      "wall_s": 1.2769955999974627,
+      "wall_s": 1.3382378000023891,
       "warnings": []
     },
     "rom_ltspice": {
@@ -37,16 +37,16 @@
         "td_on_ns": 4.197460436843262,
         "tf_ns": 1.1294823405079706,
         "tr_ns": 1.1212240426250197,
-        "wall_clock_s": 1.1852481000096304
+        "wall_clock_s": 1.1748872000025585
       },
       "points": 7199,
       "steps": null,
-      "wall_s": 1.1852481000096304,
+      "wall_s": 1.1809161999990465,
       "warnings": []
     },
     "rom_ltspice_resolved": {
       "events": null,
-      "ltspice_elapsed_s": 1.204,
+      "ltspice_elapsed_s": 1.286,
       "metrics": {
         "di_dt_max_a_per_ns": 876.4381318751343,
         "dv_dt_max_v_per_ns": 612.2213072322919,
@@ -59,11 +59,11 @@
         "td_on_ns": 4.135781960382663,
         "tf_ns": 1.1663120919317338,
         "tr_ns": 1.1744794837061567,
-        "wall_clock_s": 2.2420600000041304
+        "wall_clock_s": 2.4338615000015125
       },
       "points": 28145,
       "steps": null,
-      "wall_s": 2.2420600000041304,
+      "wall_s": 2.4974998999969102,
       "warnings": []
     },
     "solver": {
@@ -81,11 +81,11 @@
         "td_on_ns": 2.61453620796182,
         "tf_ns": 1.546768158158137,
         "tr_ns": 3.0578700881328036,
-        "wall_clock_s": 0.04916819999925792
+        "wall_clock_s": 0.076642100000754
       },
       "points": 7001,
       "steps": 7000,
-      "wall_s": 0.04916819999925792,
+      "wall_s": 0.076642100000754,
       "warnings": []
     },
     "solver_adaptive": {
@@ -103,11 +103,11 @@
         "td_on_ns": 3.400677151653267,
         "tf_ns": 1.2074142249025852,
         "tr_ns": 1.1597889108284152,
-        "wall_clock_s": 0.0061513999971793965
+        "wall_clock_s": 0.005655500004650094
       },
       "points": 542,
       "steps": 541,
-      "wall_s": 0.0061513999971793965,
+      "wall_s": 0.005655500004650094,
       "warnings": []
     },
     "solver_capped": {
@@ -125,11 +125,11 @@
         "td_on_ns": 3.983347446435628,
         "tf_ns": 1.28487408922843,
         "tr_ns": 1.270032933409153,
-        "wall_clock_s": 0.04165080000529997
+        "wall_clock_s": 0.05698849999316735
       },
       "points": 8059,
       "steps": 8058,
-      "wall_s": 0.04165080000529997,
+      "wall_s": 0.05698849999316735,
       "warnings": []
     },
     "solver_capped_resolved": {
@@ -147,11 +147,11 @@
         "td_on_ns": 3.984134424953598,
         "tf_ns": 1.2895259948201898,
         "tr_ns": 1.269386098442176,
-        "wall_clock_s": 0.13268339999194723
+        "wall_clock_s": 0.17802459999802522
       },
       "points": 28900,
       "steps": 28899,
-      "wall_s": 0.13268339999194723,
+      "wall_s": 0.17802459999802522,
       "warnings": []
     }
   },
@@ -769,38 +769,38 @@
   "schema": "piecespice.solver_validation/1.0",
   "speed": {
     "ltspice_floor_s": 0.075,
-    "net_solver_elapsed_speedup": 8.420076390965061,
+    "net_solver_elapsed_speedup": 5.401730902414301,
     "note": "reference is the emitted-ROM LTspice arm when available, so the speed ratio is engine-vs-engine on one model",
     "reference_ltspice_elapsed_s": 0.489,
-    "reference_ltspice_wall_s": 1.1852481000096304,
-    "solver_elapsed_speedup": 9.945452548748587,
+    "reference_ltspice_wall_s": 1.1809161999990465,
+    "solver_elapsed_speedup": 6.380305341257471,
     "solver_points": 7001,
     "solver_steps": 7000,
-    "solver_wall_s": 0.04916819999925792,
-    "us_per_step": 7.02402857132256,
-    "wall_speedup": 24.105989237505522
+    "solver_wall_s": 0.076642100000754,
+    "us_per_step": 10.948871428679142,
+    "wall_speedup": 15.408192103131682
   },
   "speed_adaptive": {
-    "net_solver_elapsed_speedup": 67.30175247745741,
+    "net_solver_elapsed_speedup": 73.20307659085825,
     "reference_ltspice_elapsed_s": 0.489,
     "relative_steps_vs_fixed": 0.07728571428571429,
-    "solver_elapsed_speedup": 79.49409894076491,
+    "solver_elapsed_speedup": 86.46450350949199,
     "solver_steps": 541,
-    "solver_wall_s": 0.0061513999971793965,
-    "us_per_step": 11.370425133418477
+    "solver_wall_s": 0.005655500004650094,
+    "us_per_step": 10.45378928770812
   },
   "speed_capped": {
-    "net_solver_elapsed_speedup": 9.939785068889899,
+    "net_solver_elapsed_speedup": 7.264623565274338,
     "reference_ltspice_elapsed_s": 0.489,
     "relative_steps_vs_fixed": 1.1511428571428572,
-    "solver_elapsed_speedup": 11.74047076977575,
+    "solver_elapsed_speedup": 8.580678558983458,
     "solver_steps": 8058,
-    "solver_wall_s": 0.04165080000529997,
-    "us_per_step": 5.168875652184161
+    "solver_wall_s": 0.05698849999316735,
+    "us_per_step": 7.072288408186566
   },
   "statistics": {
     "method": "median of repeats per arm; a paired bootstrap CI needs interleaved runs, which scripts/compare_kernels.py does",
-    "repeats": 1
+    "repeats": 3
   },
   "vendor": "csd16412q5a"
 }
