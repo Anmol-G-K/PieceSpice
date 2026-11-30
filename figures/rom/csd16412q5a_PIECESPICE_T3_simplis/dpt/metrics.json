@@ -1,0 +1,40 @@
+{
+  "vendor": "csd16412q5a",
+  "library": "csd16412q5a_PIECESPICE_T3_simplis.lib",
+  "comparison": {
+    "reference": "golden",
+    "measured": "rom",
+    "vds": {
+      "points": 10189,
+      "peak": 13.30748462677002,
+      "max_abs": 12.837074105190801,
+      "rmse": 0.553495029383357,
+      "rel_rmse_pct": 4.159276113458121,
+      "max_rel_pct": 96.46506808181528,
+      "pearson_r": 0.9962247678392976,
+      "edge_time_fraction": 0.13033663755029934,
+      "error_in_edges_fraction": 0.9999932293154037,
+      "ref_min": -0.37857499718666077,
+      "ref_max": 13.30748462677002,
+      "test_min": 0.00033519380627129903,
+      "test_max": 13.298292018545416
+    },
+    "id": {
+      "points": 10189,
+      "peak": 13.432002067564142,
+      "max_abs": 13.231392232111027,
+      "rmse": 0.6553204641792341,
+      "rel_rmse_pct": 4.878799607704905,
+      "max_rel_pct": 98.50647852461584,
+      "pearson_r": 0.9874773784063144,
+      "edge_time_fraction": 0.13033663755029934,
+      "error_in_edges_fraction": 0.9993463918462514,
+      "ref_min": 0.0,
+      "ref_max": 13.432002067564142,
+      "test_min": 5.301589462575196e-12,
+      "test_max": 13.43403844314584
+    }
+  },
+  "golden_points": 10189,
+  "rom_points": 7185
+}

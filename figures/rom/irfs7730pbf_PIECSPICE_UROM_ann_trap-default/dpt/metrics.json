@@ -1,0 +1,40 @@
+{
+  "vendor": "irfs7730pbf",
+  "library": "irfs7730pbf_PIECSPICE_UROM_ann_trap-default.lib",
+  "comparison": {
+    "reference": "golden",
+    "measured": "rom",
+    "vds": {
+      "points": 7114,
+      "peak": 38.98300552368164,
+      "max_abs": 3.814181376335135,
+      "rmse": 0.18358158001316294,
+      "rel_rmse_pct": 0.47092720929800974,
+      "max_rel_pct": 9.784215775815623,
+      "pearson_r": 0.9999546878442438,
+      "edge_time_fraction": 0.044419454596570145,
+      "error_in_edges_fraction": 0.3891068758208379,
+      "ref_min": 0.006621384061872959,
+      "ref_max": 38.98300552368164,
+      "test_min": 0.004512181600498297,
+      "test_max": 38.98406596066932
+    },
+    "id": {
+      "points": 7114,
+      "peak": 138.53150939941406,
+      "max_abs": 50.51551517338899,
+      "rmse": 0.9094442051147554,
+      "rel_rmse_pct": 0.6564890609057364,
+      "max_rel_pct": 36.465000195545876,
+      "pearson_r": 0.9998040193011485,
+      "edge_time_fraction": 0.044419454596570145,
+      "error_in_edges_fraction": 0.11250955144263695,
+      "ref_min": 0.0,
+      "ref_max": 138.53150939941406,
+      "test_min": 5.641936845331272e-12,
+      "test_max": 138.5995319416106
+    }
+  },
+  "golden_points": 7114,
+  "rom_points": 7080
+}

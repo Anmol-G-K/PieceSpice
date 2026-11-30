@@ -1,0 +1,6 @@
+{
+  "vendor": "irfs7730pbf",
+  "library": "irfs7730pbf_PIECESPICE_T4.lib",
+  "curve_comparison": "not_applicable",
+  "reason": "Tier-4 is an ideal switch: it carries no Id(Vgs,Vds) channel, so a curve-1 sweep of it does not measure fidelity. The DPT comparison is its measurement; the T4_ann basis does have a channel and is compared here."
+}

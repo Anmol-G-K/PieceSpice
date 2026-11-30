@@ -1,0 +1,40 @@
+{
+  "vendor": "cpm2-1200",
+  "library": "cpm2-1200_PIECESPICE_T3_simplis.lib",
+  "comparison": {
+    "reference": "golden",
+    "measured": "rom",
+    "vds": {
+      "points": 7154,
+      "peak": 20.829389572143555,
+      "max_abs": 2.601734621035382,
+      "rmse": 0.12362091062657479,
+      "rel_rmse_pct": 0.5934927194981305,
+      "max_rel_pct": 12.490690675423558,
+      "pearson_r": 0.9999543088492308,
+      "edge_time_fraction": 0.0524182275649986,
+      "error_in_edges_fraction": 0.5818438719131093,
+      "ref_min": 0.002310092095285654,
+      "ref_max": 20.829389572143555,
+      "test_min": 0.004927038127397694,
+      "test_max": 20.828947415531957
+    },
+    "id": {
+      "points": 7154,
+      "peak": 26.82243537902832,
+      "max_abs": 14.098219870886592,
+      "rmse": 0.2807220874186039,
+      "rel_rmse_pct": 1.0465943284109551,
+      "max_rel_pct": 52.56129680867674,
+      "pearson_r": 0.9995144680454982,
+      "edge_time_fraction": 0.0524182275649986,
+      "error_in_edges_fraction": 0.8462923903686667,
+      "ref_min": 1.2174893413430254e-06,
+      "ref_max": 26.82243537902832,
+      "test_min": 3.231295439554138e-13,
+      "test_max": 26.672598041421452
+    }
+  },
+  "golden_points": 7154,
+  "rom_points": 7102
+}

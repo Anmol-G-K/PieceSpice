@@ -1,0 +1,40 @@
+{
+  "vendor": "epc2216",
+  "library": "epc2216_PIECESPICE_T4.lib",
+  "comparison": {
+    "reference": "golden",
+    "measured": "rom",
+    "vds": {
+      "points": 7418,
+      "peak": 11.797708511352539,
+      "max_abs": 11.60534049426677,
+      "rmse": 0.7821023893191617,
+      "rel_rmse_pct": 6.629273715031786,
+      "max_rel_pct": 98.36944592332773,
+      "pearson_r": 0.9908115197622138,
+      "edge_time_fraction": 0.06403343219196549,
+      "error_in_edges_fraction": 0.9999985705772396,
+      "ref_min": 0.0004913891898468137,
+      "ref_max": 11.797708511352539,
+      "test_min": -0.04914360681272953,
+      "test_max": 11.797534942626953
+    },
+    "id": {
+      "points": 7418,
+      "peak": 13.239258766176981,
+      "max_abs": 13.10219123765007,
+      "rmse": 0.3868357736123413,
+      "rel_rmse_pct": 2.9218839245034673,
+      "max_rel_pct": 98.96468880208698,
+      "pearson_r": 0.9960044855572178,
+      "edge_time_fraction": 0.06403343219196549,
+      "error_in_edges_fraction": 0.9994297197636837,
+      "ref_min": 0.0,
+      "ref_max": 13.239258766176981,
+      "test_min": 0.0,
+      "test_max": 13.271301535806808
+    }
+  },
+  "golden_points": 7418,
+  "rom_points": 7089
+}

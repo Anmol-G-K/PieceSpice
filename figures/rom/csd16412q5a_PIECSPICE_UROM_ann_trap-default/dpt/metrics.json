@@ -1,0 +1,40 @@
+{
+  "vendor": "csd16412q5a",
+  "library": "csd16412q5a_PIECSPICE_UROM_ann_trap-default.lib",
+  "comparison": {
+    "reference": "golden",
+    "measured": "rom",
+    "vds": {
+      "points": 10189,
+      "peak": 13.30748462677002,
+      "max_abs": 13.113440823321639,
+      "rmse": 0.5538877262299493,
+      "rel_rmse_pct": 4.162227060670206,
+      "max_rel_pct": 98.54184461684042,
+      "pearson_r": 0.9962308133960441,
+      "edge_time_fraction": 0.13033663755029934,
+      "error_in_edges_fraction": 0.9998867123066663,
+      "ref_min": -0.37857499718666077,
+      "ref_max": 13.30748462677002,
+      "test_min": 0.00027771810658091487,
+      "test_max": 13.31301212310791
+    },
+    "id": {
+      "points": 10189,
+      "peak": 13.432002067564142,
+      "max_abs": 9.829031585512238,
+      "rmse": 0.5571856363134301,
+      "rel_rmse_pct": 4.1481949862033805,
+      "max_rel_pct": 73.17622150496518,
+      "pearson_r": 0.990812776167958,
+      "edge_time_fraction": 0.13033663755029934,
+      "error_in_edges_fraction": 0.994837300219377,
+      "ref_min": 0.0,
+      "ref_max": 13.432002067564142,
+      "test_min": 2.6216886192358124e-12,
+      "test_max": 13.448688780522485
+    }
+  },
+  "golden_points": 10189,
+  "rom_points": 7199
+}

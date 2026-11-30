@@ -1,0 +1,40 @@
+{
+  "vendor": "irfs7730pbf",
+  "library": "irfs7730pbf_PIECESPICE_T2.lib",
+  "comparison": {
+    "reference": "golden",
+    "measured": "rom",
+    "vds": {
+      "points": 7114,
+      "peak": 38.98300552368164,
+      "max_abs": 38.71220647861333,
+      "rmse": 4.306563688965012,
+      "rel_rmse_pct": 11.047284915856048,
+      "max_rel_pct": 99.30534077239427,
+      "pearson_r": 0.9751032467135569,
+      "edge_time_fraction": 0.044419454596570145,
+      "error_in_edges_fraction": 0.884191103673274,
+      "ref_min": 0.006621384061872959,
+      "ref_max": 38.98300552368164,
+      "test_min": -0.04887258579106815,
+      "test_max": 38.98159556477396
+    },
+    "id": {
+      "points": 7114,
+      "peak": 138.53150939941406,
+      "max_abs": 138.16188974866392,
+      "rmse": 13.772324390014857,
+      "rel_rmse_pct": 9.941654754014474,
+      "max_rel_pct": 99.73318730709528,
+      "pearson_r": 0.9534346175072519,
+      "edge_time_fraction": 0.044419454596570145,
+      "error_in_edges_fraction": 0.6980320372251102,
+      "ref_min": 0.0,
+      "ref_max": 138.53150939941406,
+      "test_min": 1.726658906013047e-14,
+      "test_max": 136.98980048167752
+    }
+  },
+  "golden_points": 7114,
+  "rom_points": 7116
+}
