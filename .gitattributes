@@ -69,12 +69,3 @@ docs/plans export-ignore
 docs/**              -text filter=git-crypt diff=git-crypt
 /AGENTS.md           -text filter=git-crypt diff=git-crypt
 
-# Public documentation is plaintext on GitHub. Internal records remain
-# encrypted: custom-solver.md, development-log.md and docs/research/**.
-docs/getting-started.md       text !filter !diff
-docs/measurement_contract.md  text !filter !diff
-docs/model-tiers.md           text !filter !diff
-docs/project-structure.md     text !filter !diff
-docs/RESULTS.md               text !filter !diff
-docs/testing.md               text !filter !diff
-docs/vendor_model_defects.md  text !filter !diff
