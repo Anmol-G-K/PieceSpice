@@ -332,6 +332,30 @@ def bench_report(netlist_text: str, *, library: str, bench: str, title: str,
                          title=title, filename="overlay.png", rows=rows)
     summary = plot_error_table(golden, engine, library=library, bench=bench,
                                title=title, filename="summary.png", rows=rows)
+    # The errors table is the bench's result, not a by-product of the figure:
+    # write it beside the plots so a reader never has to re-run a simulation to
+    # learn what the numbers were.
+    import json as _json
+
+    record = {
+        "schema": "piecespice.bench_errors/1.0",
+        "library": Path(library).name,
+        "bench": bench,
+        "title": title,
+        "id_mode": id_mode,
+        "walls": {"golden_s": golden.elapsed_s, "engine_s": engine.elapsed_s,
+                  "speedup": (round(float(golden.elapsed_s) / float(engine.elapsed_s), 3)
+                              if engine.elapsed_s else None)},
+        "points": {"golden": int(len(golden.time)),
+                   "engine": int(len(engine.time))},
+        "engine_steps": engine.steps,
+        "rows": rows,
+    }
+    target = Path(overlay).with_name("errors.json")
+    target.write_text(_json.dumps(record, indent=2) + chr(10),
+                      encoding="utf-8")
+
     return {"rows": rows, "overlay": overlay, "summary": summary,
+            "errors": target,
             "golden_s": golden.elapsed_s, "engine_s": engine.elapsed_s,
             "steps": engine.steps, "id_mode": id_mode}

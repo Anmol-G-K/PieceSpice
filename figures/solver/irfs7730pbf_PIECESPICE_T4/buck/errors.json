@@ -1,0 +1,82 @@
+{
+  "schema": "piecespice.bench_errors/1.0",
+  "library": "irfs7730pbf_PIECESPICE_T4.lib",
+  "bench": "buck",
+  "title": "irfs7730pbf - buck (Tier-4) - golden vs engine",
+  "id_mode": "IL-minus-freewheel",
+  "walls": {
+    "golden_s": 8.985693900001934,
+    "engine_s": 3.6969918999966467,
+    "speedup": 2.431
+  },
+  "points": {
+    "golden": 61999,
+    "engine": 221675
+  },
+  "engine_steps": 221674,
+  "rows": [
+    {
+      "signal": "Vo",
+      "unit": "V",
+      "status": 1.0,
+      "peak": 9.505859375,
+      "rmse_pct": 0.0489856125646041,
+      "max_abs": 0.013378567452596357,
+      "bias": 0.002401364070608747
+    },
+    {
+      "signal": "IL",
+      "unit": "A",
+      "status": 1.0,
+      "peak": 8.264508247375488,
+      "rmse_pct": 0.0660359382875723,
+      "max_abs": 0.012623831394348084,
+      "bias": 0.0005746959166252865
+    },
+    {
+      "signal": "Id",
+      "unit": "A",
+      "status": 1.0,
+      "peak": 18.075472116470337,
+      "rmse_pct": 2.697418263183621,
+      "max_abs": 15.442433208211716,
+      "bias": 7.168852524634355e-05
+    },
+    {
+      "signal": "Io",
+      "unit": "A",
+      "status": 1.0,
+      "peak": 1.901171875,
+      "rmse_pct": 0.04898561256460406,
+      "max_abs": 0.002675713490519538,
+      "bias": 0.0004802728141217498
+    },
+    {
+      "signal": "Iin",
+      "unit": "A",
+      "status": 1.0,
+      "peak": 210.7712860107422,
+      "rmse_pct": 73.65652091649221,
+      "max_abs": 13204.842343271583,
+      "bias": 2.905753188747649
+    },
+    {
+      "signal": "Vc",
+      "unit": "V",
+      "status": 1.0,
+      "peak": 9.505698204040527,
+      "rmse_pct": 0.04898338133541946,
+      "max_abs": 0.013377599599776246,
+      "bias": 0.0024009865071585967
+    },
+    {
+      "signal": "Ic",
+      "unit": "A",
+      "status": 1.0,
+      "peak": 7.2796351432800295,
+      "rmse_pct": 0.07366766441630469,
+      "max_abs": 0.013437189073671085,
+      "bias": 9.44231025035373e-05
+    }
+  ]
+}

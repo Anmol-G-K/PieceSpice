@@ -1,0 +1,82 @@
+{
+  "schema": "piecespice.bench_errors/1.0",
+  "library": "epc2216_PIECESPICE_T4.lib",
+  "bench": "boost",
+  "title": "epc2216 - boost (Tier-4) - golden vs engine",
+  "id_mode": "IL-minus-freewheel",
+  "walls": {
+    "golden_s": 4.0147056999994675,
+    "engine_s": 1.225851999995939,
+    "speedup": 3.275
+  },
+  "points": {
+    "golden": 41574,
+    "engine": 80792
+  },
+  "engine_steps": 80791,
+  "rows": [
+    {
+      "signal": "Vo",
+      "unit": "V",
+      "status": 1.0,
+      "peak": 32.94366455078125,
+      "rmse_pct": 0.21342196151907825,
+      "max_abs": 1.7276638118194931,
+      "bias": 0.013192185056780052
+    },
+    {
+      "signal": "IL",
+      "unit": "A",
+      "status": 1.0,
+      "peak": 15.366777420043945,
+      "rmse_pct": 0.07121240492404339,
+      "max_abs": 0.03603287801213899,
+      "bias": 0.0034454945439173256
+    },
+    {
+      "signal": "Id",
+      "unit": "A",
+      "status": 1.0,
+      "peak": 17.010809421539307,
+      "rmse_pct": 7.504762385113521,
+      "max_abs": 15.307740310905732,
+      "bias": 0.03789836703465455
+    },
+    {
+      "signal": "Io",
+      "unit": "A",
+      "status": 1.0,
+      "peak": 2.745305379231771,
+      "rmse_pct": 0.2134219615190783,
+      "max_abs": 0.1439719843182914,
+      "bias": 0.001099348754731672
+    },
+    {
+      "signal": "Iin",
+      "unit": "A",
+      "status": 1.0,
+      "peak": 15.366777420043945,
+      "rmse_pct": 0.07121240492404339,
+      "max_abs": 0.03603287801213899,
+      "bias": 0.0034454945439173256
+    },
+    {
+      "signal": "Vc",
+      "unit": "V",
+      "status": 1.0,
+      "peak": 32.93502426147461,
+      "rmse_pct": 0.06555554910396282,
+      "max_abs": 0.053885860491774906,
+      "bias": 0.017787568343260667
+    },
+    {
+      "signal": "Ic",
+      "unit": "A",
+      "status": 1.0,
+      "peak": 13.46368900934855,
+      "rmse_pct": 0.08859899293313529,
+      "max_abs": 0.17075590875631974,
+      "bias": 0.0023461457891856556
+    }
+  ]
+}

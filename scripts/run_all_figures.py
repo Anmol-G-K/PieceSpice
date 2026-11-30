@@ -194,10 +194,9 @@ def main() -> None:
     for vendor in args.vendors:
         made = extraction_figures(vendor)
         print(f"{vendor:13s} extraction  {len(made):2d} figure(s)")
-        for tier in TIERS:
-            made = rom_curve_figures(vendor, tier)
-            note = f"{len(made)} figure(s)" if made else "no recorded curve data"
-            print(f"{'':13s} rom {tier:14s} {note}")
+        # ROM curve and DPT figures are owned by scripts/run_rom_figures.py,
+        # which measures every emitted library. Writing them here as well would
+        # give one file two producers and let them drift apart.
         if args.skip_solver:
             continue
         try:
