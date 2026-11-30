@@ -66,6 +66,9 @@ docs/plans export-ignore
 # anchored so .opencode/plans/piecespice_plan.md stays plaintext.
 # -text is REQUIRED: line-ending conversion would corrupt the ciphertext.
 # docs/** includes the architecture plan and the development log.
-docs/**              -text filter=git-crypt diff=git-crypt
-/AGENTS.md           -text filter=git-crypt diff=git-crypt
+# Only the internal records stay encrypted. Everything else -- including
+# AGENTS.md and the governing documents -- is plaintext so it renders.
+docs/custom-solver.md     -text filter=git-crypt diff=git-crypt
+docs/development-log.md   -text filter=git-crypt diff=git-crypt
+docs/research/**          -text filter=git-crypt diff=git-crypt
 
