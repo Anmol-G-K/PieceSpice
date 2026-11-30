@@ -140,10 +140,10 @@ stays visible.
 
 | Vendor | Resolved Vds / Id | At deck step | Bar | Speed | Verdict |
 |---|---|---:|---:|---:|---|
-| EPC2216 | **0.15 / 0.24 %** | 0.39 / 0.19 % | 2.0 % | 10.48× | ACCEPT |
-| CSD16412Q5A | **0.61 / 1.42 %** | 1.12 / 2.05 % | 2.0 % | 11.74× | ACCEPT |
-| CPM2-1200 | **0.70 / 1.30 %** | 1.27 / 2.38 % | 2.0 % | 10.38× | ACCEPT |
-| IRFS7730PBF | 2.71 / 3.55 % | 2.63 / 3.60 % | **4.0 %** (declared) | 9.30× | ACCEPT (relaxed) |
+| EPC2216 | **0.15 / 0.24 %** | 0.39 / 0.19 % | 2.0 % | 8.85× | ACCEPT |
+| CSD16412Q5A | **0.61 / 1.42 %** | 1.12 / 2.05 % | 2.0 % | 8.58× | ACCEPT |
+| CPM2-1200 | **0.70 / 1.30 %** | 1.27 / 2.38 % | 2.0 % | 10.17× | ACCEPT |
+| IRFS7730PBF | 2.71 / 3.55 % | 2.63 / 3.60 % | **4.0 %** (declared) | 8.60× | ACCEPT (relaxed) |
 
 Source: `reports/comparison/<vendor>/solver_validation_t4ann.json` →
 `comparison.solver_error_C_minus_B_resolved`. **3 of 4 pass the 2 % bar
@@ -155,14 +155,14 @@ model-reconstruction difference rather than a solve difference.
 ## 9. Custom engine — mechanics
 
 Fixed-step DPT arm, compiled kernel. Source: the same records → `arms` and
-`speed_capped`.
+`speed_capped`; speeds re-measured after the thermal-port binding.
 
 | Vendor | Steps | µs / step | Solver vs LTspice |
 |---|---:|---:|---:|
-| EPC2216 | 7,978 | 5.32 | 10.48× |
-| CSD16412Q5A | 8,058 | 5.17 | 11.74× |
-| CPM2-1200 | 7,956 | 5.83 | 10.38× |
-| IRFS7730PBF | 8,544 | 5.95 | 9.30× |
+| EPC2216 | 7,978 | 5.32 | 8.85× |
+| CSD16412Q5A | 8,058 | 5.17 | 8.58× |
+| CPM2-1200 | 7,956 | 5.83 | 10.17× |
+| IRFS7730PBF | 8,544 | 5.95 | 8.60× |
 
 Kernel verification, from the engine's own test set:
 
@@ -226,6 +226,44 @@ larger than the rectifier drop and secondary DCR account for. **Open**: either
 the bench runs in discontinuous conduction at this load or the clamp dissipates
 more than intended. The number is published as measured, not adjusted.
 
+### 10.4 Speedup — three pairings, measured
+
+`scripts/run_speedup_benches.py` → `reports/comparison/speedup_benches.json`.
+A ratio is reported only when **both** wall times were measured; a refused arm
+records the exception rather than a substituted pair.
+
+* **(ii)** is the solver claim: the same ROM, two engines.
+* **(iii)** crosses two device models *and* two engines; the JSON labels it a
+  bench-level figure, not a solver claim.
+* **(i)** golden in LTspice vs golden in the engine is **N/A on every bench**:
+  the vendor netlist carries `.param`, which the engine refuses by contract.
+
+| Bench | (ii) T4_ann engine vs T4_ann LTspice | (iii) golden LTspice vs T4_ann engine |
+|---|---:|---:|
+| Buck, EPC2216 | 10.76× | 17.09× |
+| Buck, CSD16412Q5A | 7.45× | 89.98× |
+| Buck, CPM2-1200 | 7.74× | 11.63× |
+| Buck, IRFS7730PBF | 6.34× | 6.51× |
+| Boost, EPC2216 | 5.06× | 6.39× |
+| Boost, CSD16412Q5A | 5.40× | 93.20× |
+| Boost, CPM2-1200 | 5.38× | 6.72× |
+| Boost, IRFS7730PBF | 3.04× | 3.31× |
+| DPT, EPC2216 | 17.14× | 20.48× |
+| DPT, CSD16412Q5A | 15.41× | 17.46× |
+| DPT, CPM2-1200 | 18.28× | 19.35× |
+| DPT, IRFS7730PBF | 21.48× | 22.53× |
+
+The buck and boost arms are built from the ROM's tables because the emitted ANN
+library states its channel as `G ... VALUE={}`, which the engine refuses — the
+same reason the DPT bench was always table-built. Both arms now carry the deck's
+inductor DCR and output ESR and run the deck's cycle count; before that the
+engine was timed on a lighter, shorter circuit. Operating points agree:
+buck 5.1532 V against 5.3077 V, boost 24.4101 V against 23.8897 V (EPC2216).
+
+The 90× outliers are CSD16412Q5A, whose *golden vendor model* is extremely slow
+in LTspice (22.6 s for the buck arm); the ratio measures that model's cost, not
+a fast engine.
+
 ## 11. Summary — what passes
 
 | Aspect | Result |
@@ -237,6 +275,7 @@ more than intended. The number is published as measured, not adjusted.
 | Speed (G5) | 3 of 4 (IRFS 0.9851× rejects) |
 | Charge (G6) | 4 of 4, at floating-point noise |
 | Engine equivalence (G7) | **3 of 4 at 2 %**; IRFS accepted under a declared 4 % relaxation |
+| Engine speed (G7, same ROM) | 8.58–10.17× on the DPT; 6.34–10.76× buck; 3.04–5.40× boost |
 | Buck converter | 4 of 4 complete, 97.2–99.8 % efficiency |
 | Boost converter | 4 of 4 complete; solver within **0.02 V and 0.05 pp** of LTspice |
 | Flyback converter | Golden 4 of 4; solver declines by envelope, recorded N/A |
@@ -254,6 +293,9 @@ reasoned N/A.
 | `reports/comparison/<vendor>/unified_ann_trap-default.json` | Keyed ANN basis, same gate set |
 | `reports/comparison/<vendor>/solver_validation_t4ann.json` | G7 three-arm comparison, resolved and deck-step pairs, speed |
 | `reports/comparison/<vendor>/converter_benches.json` | Buck / boost solver and golden arms, flyback golden + N/A reason |
+| `reports/comparison/speedup_benches.json` | Three arms × three benches, both wall times and the quotient, with the `circuit_parity` caveat |
+| `figures/rom/<library stem>/` | Golden vs **that** emitted `.lib`: `curves/` and `dpt/`, one folder per tier |
+| `figures/solver/<library stem>/<bench>/` | Golden vs engine: `overlay.png`, `summary.png`, `errors.json` |
 | `reports/comparison/<vendor>/tier3_validation*.json` | Tier-3 `v1` / `simplis` records |
 | `reports/comparison/<vendor>/tier4_validation*.json` | Tier-4 ideal switch, LUT, thermal/efficiency N/A |
 | `config/acceptance.yaml` | Every bar and its `recorded_baseline` / `project_decision` label |
