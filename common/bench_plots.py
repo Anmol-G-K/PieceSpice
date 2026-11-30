@@ -36,7 +36,7 @@ import numpy as np
 #: notebook keeps whatever it set.
 os.environ.setdefault("MPLBACKEND", "Agg")
 
-from common.plotting import save_figure
+from common.plotting import solver_path
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -200,7 +200,7 @@ def error_rows(golden: BenchArm, engine: BenchArm) -> list[dict[str, float]]:
     return rows
 
 
-def plot_bench(golden: BenchArm, engine: BenchArm, *, device: str, tier: str,
+def plot_bench(golden: BenchArm, engine: BenchArm, *, library: str, bench: str,
                title: str, filename: str, rows: Sequence[dict] | None = None
                ) -> Path:
     """Overlay every signal, golden against engine, and save one figure.
@@ -228,13 +228,14 @@ def plot_bench(golden: BenchArm, engine: BenchArm, *, device: str, tier: str,
     axes[-1, 0].set_xlabel("Time [us]")
     fig.suptitle(title)
     fig.tight_layout()
-    path = save_figure(fig, device, filename, tier)
+    path = solver_path(library, bench, filename)
+    fig.savefig(path, dpi=300, bbox_inches="tight")
     plt.close(fig)
     return path
 
 
-def plot_error_table(golden: BenchArm, engine: BenchArm, *, device: str,
-                     tier: str, title: str, filename: str,
+def plot_error_table(golden: BenchArm, engine: BenchArm, *, library: str,
+                     bench: str, title: str, filename: str,
                      rows: Sequence[dict]) -> Path:
     """Render the per-signal error table and the speed comparison as a figure."""
     import matplotlib.pyplot as plt
@@ -256,7 +257,8 @@ def plot_error_table(golden: BenchArm, engine: BenchArm, *, device: str,
     table.scale(1.0, 1.35)
     ax.set_title(f"{title}\n{footnote}", fontsize=10)
     fig.tight_layout()
-    path = save_figure(fig, device, filename, tier)
+    path = solver_path(library, bench, filename)
+    fig.savefig(path, dpi=300, bbox_inches="tight")
     plt.close(fig)
     return path
 
@@ -295,8 +297,8 @@ def _id_definition(golden: Mapping[str, Any], engine: Mapping[str, Any],
     return "unavailable", (), ()
 
 
-def bench_report(netlist_text: str, *, device: str, tier: str, title: str,
-                 slug: str, end_time: float, max_step: float,
+def bench_report(netlist_text: str, *, library: str, bench: str, title: str,
+                 end_time: float, max_step: float,
                  r_load: float, **derive_kwargs: Any) -> dict[str, Any]:
     """Run both arms on one deck and write the standard figure set.
 
@@ -326,11 +328,10 @@ def bench_report(netlist_text: str, *, device: str, tier: str, title: str,
                                      **derive_kwargs), engine_raw.elapsed_s,
                       engine_raw.steps)
     rows = error_rows(golden, engine)
-    overlay = plot_bench(golden, engine, device=device, tier=tier, title=title,
-                         filename=f"{slug}_overlay.png", rows=rows)
-    summary = plot_error_table(golden, engine, device=device, tier=tier,
-                               title=title, filename=f"{slug}_summary.png",
-                               rows=rows)
+    overlay = plot_bench(golden, engine, library=library, bench=bench,
+                         title=title, filename="overlay.png", rows=rows)
+    summary = plot_error_table(golden, engine, library=library, bench=bench,
+                               title=title, filename="summary.png", rows=rows)
     return {"rows": rows, "overlay": overlay, "summary": summary,
             "golden_s": golden.elapsed_s, "engine_s": engine.elapsed_s,
             "steps": engine.steps, "id_mode": id_mode}

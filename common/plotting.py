@@ -113,6 +113,41 @@ FIGURES_ROOT = Path(__file__).resolve().parents[1] / "figures"
 _VALID_TIERS = (None, "tier2", "tier3", "tier3_simplis", "tier4", "engine")
 
 
+# ---------------------------------------------------------------------------
+# Layout keyed on the emitted Spice library
+# ---------------------------------------------------------------------------
+
+def extraction_path(vendor: str, filename: str) -> Path:
+    """``figures/extraction/<vendor>/<filename>`` -- tier-free raw curves."""
+    path = FIGURES_ROOT / "extraction" / vendor / filename
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def rom_path(library: str, section: str, filename: str) -> Path:
+    """``figures/rom/<library stem>/<section>/<filename>``.
+
+    ``library`` is the emitted ``.lib`` path or its stem; the folder name *is*
+    that stem, so a folder can never disagree with the artifact it holds.
+    """
+    stem = Path(library).stem
+    path = FIGURES_ROOT / "rom" / stem / section / filename
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def solver_path(library: str, bench: str, filename: str) -> Path:
+    """``figures/solver/<library stem>/<bench>/<filename>``.
+
+    One folder per bench -- ``dpt``, ``buck``, ``boost`` -- so the file names
+    inside never have to repeat the bench.
+    """
+    stem = Path(library).stem
+    path = FIGURES_ROOT / "solver" / stem / bench / filename
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return path
+
+
 def figure_path(vendor: str, filename: str, tier: Optional[str] = None) -> Path:
     """Resolve ``figures/<vendor>/[tier]/<filename>`` and create its parent.
 
